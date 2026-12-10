@@ -14,7 +14,7 @@ Rebuild the Humanize tab in the Native Glass style, following the ZeroGPT app re
 ## Design
 
 - Header: `TabScreen` (app title, History, Settings).
-- Native iOS segmented control (`@expo/ui`) for Humanize / Paraphrase. Switching modes clears the result and keeps the text.
+- Capsule `SegmentedControl` (shared, `src/components/ui/`) for Humanize / Paraphrase: `track` background, sliding `thumb` capsule. It replaced the native `@expo/ui` picker because the native one is not a capsule before iOS 26. Switching modes clears the result and keeps the text.
 - Input block like the Text tab: label, field, counter "N words · N chars", clear ✕, Paste. Limit is 10,000 chars.
 - WRITING LEVEL section: one row of capsules with horizontal scroll. The levels are High School, College, Doctorate, Journalist and Marketing, and all of them are free. The selected capsule is `accent` with white text; the others are `surface`. Below the row, one `textSecondary` line describes the selected level. The default is College. The section sits **before** the button. Hints:
   - High School: "Plainer words, shorter sentences"

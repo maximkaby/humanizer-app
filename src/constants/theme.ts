@@ -8,6 +8,7 @@ const light = {
   separator: '#E5E5EA',
   track: '#E9ECF1', // empty part of rings and meters
   surfaceRaised: '#F1F4F8',
+  thumb: '#FFFFFF', // selected capsule of SegmentedControl, on track
   border: '#DCE2EA',
   text: '#0F1B2D',
   textSecondary: '#5A6577',
@@ -41,6 +42,7 @@ const dark: Palette = {
   separator: '#38383A',
   track: '#2C2C2E',
   surfaceRaised: '#1F2024',
+  thumb: '#636366',
   border: '#26282D',
   text: '#FFFFFF',
   textSecondary: '#8E929B',
