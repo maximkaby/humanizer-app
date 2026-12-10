@@ -9,7 +9,9 @@ export default function TabsLayout() {
   const { t } = useTranslation();
 
   return (
-    <NativeTabs tintColor={Colors.accent} minimizeBehavior="onScrollDown">
+    // disableTransparentOnScrollEdge: on iOS 18 the bar turns fully transparent at the scroll edge,
+    // so list rows showed through the tab labels. iOS 26 draws its own glass and ignores it.
+    <NativeTabs tintColor={Colors.accent} minimizeBehavior="onScrollDown" disableTransparentOnScrollEdge>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon sf={{ default: 'doc.text', selected: 'doc.text.fill' }} />
         <NativeTabs.Trigger.Label>{t('tabs.text')}</NativeTabs.Trigger.Label>

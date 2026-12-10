@@ -1,11 +1,11 @@
 import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { DetailedScoreValues } from '@/features/detector/detailedScores';
-import type { DetectionResult } from '@/lib/ai';
+import type { DetectionResult, ImageDetectionResult, ImageInput } from '@/lib/ai';
 
 import { MOCK_HISTORY } from './mockHistory';
 
-export type HistoryTool = 'detector' | 'humanizer' | 'paraphraser';
+export type HistoryTool = 'detector' | 'image' | 'humanizer' | 'paraphraser';
 
 export type HistoryItem = {
   id: string;
@@ -18,6 +18,10 @@ export type HistoryItem = {
   detection?: DetectionResult;
   /** Detector only: Detailed Scores, if already computed */
   detailedScores?: DetailedScoreValues;
+  /** Image check only: the picked file (a local uri) */
+  image?: ImageInput;
+  /** Image check only: full result, so the report can be reopened */
+  imageDetection?: ImageDetectionResult;
   createdAt: number;
 };
 
@@ -44,6 +48,11 @@ const historySlice = createSlice({
       const item = state.items.find((i) => i.id === action.payload.id);
       if (item?.detection) item.detection.analysis = action.payload.analysis;
     },
+    /** Same for an image check. */
+    setImageAnalysis: (state, action: PayloadAction<{ id: string; analysis: string }>) => {
+      const item = state.items.find((i) => i.id === action.payload.id);
+      if (item?.imageDetection) item.imageDetection.analysis = action.payload.analysis;
+    },
     removeHistoryItem: (state, action: PayloadAction<string>) => {
       state.items = state.items.filter((i) => i.id !== action.payload);
     },
@@ -53,5 +62,6 @@ const historySlice = createSlice({
   },
 });
 
-export const { addHistoryItem, setDetectionAnalysis, removeHistoryItem, clearHistory } = historySlice.actions;
+export const { addHistoryItem, setDetectionAnalysis, setImageAnalysis, removeHistoryItem, clearHistory } =
+  historySlice.actions;
 export default historySlice.reducer;

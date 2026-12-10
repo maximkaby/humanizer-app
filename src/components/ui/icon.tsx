@@ -35,6 +35,11 @@ const ICONS = {
   person: { ios: 'person.crop.circle', android: 'person' },
   trash: { ios: 'trash', android: 'delete' },
   download: { ios: 'arrow.down.doc', android: 'download' },
+  folder: { ios: 'folder', android: 'folder' },
+  watermark: { ios: 'checkmark.shield', android: 'verified_user' },
+  cpu: { ios: 'cpu', android: 'memory' },
+  camera: { ios: 'camera', android: 'photo_camera' },
+  seal: { ios: 'checkmark.seal', android: 'verified' },
 } as const satisfies Record<string, Extract<SymbolViewProps['name'], object>>;
 
 export type IconName = keyof typeof ICONS;

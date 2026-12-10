@@ -76,6 +76,26 @@
 - **Detailed Scores** — локальный анализатор (2.2, HUM-8), функция `getDetailedScores` в `src/features/detector/detailedScores.ts`. Сейчас это заглушка от общей оценки. Готовые значения можно хранить в `HistoryItem.detailedScores`.
 - **Моки** для разработки: `src/features/history/mockHistory.ts`. Первая проверка скопирована со скриншотов отчёта ZeroGPT (09.12.2026), в ней есть проценты у предложений — это может не совпасть с реальным API.
 
+### Как ответ ZeroGPT по картинке ложится на `ImageDetectionResult`
+Запрос ZeroGPT: `POST https://api.zerogpt.com/api/image/aiImageDetect`, заголовок `ApiKey`, тело `multipart/form-data` с полем `file`. Внутри ZeroGPT это детектор Undetectable. Проверено 10.12.2026 на фото из GPT Image: ответ пришёл за несколько секунд, `result` 99. Наш сервер отдаёт это как `/v1/detect-image`.
+
+| Поле `ImageDetectionResult` | Откуда (`data.result_details.*`) |
+|---|---|
+| `aiScore` | `data.result` (0–100) |
+| `verdict` | по `aiScore`, те же пороги, что у текста |
+| `watermark` | `synthid` = `[label, confidence]`, например `["OpenAI GPT-Image-2 SynthID", 99.99]`; нет знака — поле не передаём |
+| `classifier` | `ml_model` = `["AI Generated", 97.46]` |
+| `sourceModel` | `source_model` = `{label: "GPT Image", confidence: 96.59}` |
+| `hasCameraMetadata` | `metadata`: `"No Information Detected"` → `false` |
+| `c2pa` | `c2pa.status`: `"Absent"` → `absent` |
+| `checkedAt` | время на сервере |
+| `analysis` | **не** из ZeroGPT: у них `analysis_results` приходит `null` со статусом `pending`, а запроса, чтобы забрать его позже, нет. Делаем сами: `ai.analyzeImage()` → `/v1/analysis-image`, визуальная LLM смотрит на картинку и сигналы |
+
+Что учесть:
+- `heatmap_url` — подписанная ссылка, живёт ~5 минут. Если показывать тепловую карту, сервер скачивает её сразу и отдаёт свою ссылку.
+- `file_url` — ZeroGPT хранит копию загруженной картинки у себя. Нужно упомянуть в политике приватности.
+- Список генераторов не документирован; `source_model` показываем как есть.
+
 ---
 
 ## Часть 2. Функции приложения (по скриншотам ZeroGPT и конкурентов)

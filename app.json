@@ -33,7 +33,13 @@
           "imageWidth": 76
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to open the photos you choose so it can check them for AI."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
