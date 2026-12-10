@@ -1,11 +1,11 @@
 import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { DetailedScoreValues } from '@/features/detector/detailedScores';
-import type { DetectionResult, ImageDetectionResult, ImageInput } from '@/lib/ai';
+import type { DetectionResult, ImageDetectionResult, ImageInput, PlagiarismResult } from '@/lib/ai';
 
 import { MOCK_HISTORY } from './mockHistory';
 
-export type HistoryTool = 'detector' | 'image' | 'humanizer' | 'paraphraser';
+export type HistoryTool = 'detector' | 'image' | 'humanizer' | 'paraphraser' | 'plagiarism';
 
 export type HistoryItem = {
   id: string;
@@ -22,6 +22,8 @@ export type HistoryItem = {
   image?: ImageInput;
   /** Image check only: full result, so the report can be reopened */
   imageDetection?: ImageDetectionResult;
+  /** Plagiarism check only: full result, so the report can be reopened */
+  plagiarism?: PlagiarismResult;
   createdAt: number;
 };
 

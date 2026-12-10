@@ -1,4 +1,4 @@
-import type { AiClient, DetectionSentence, Readability } from './types';
+import type { AiClient, DetectionSentence, PlagiarismSource, Readability, TextRange } from './types';
 import { verdictFromScore } from './verdict';
 
 // Stub: answers with fake data after a delay, like a real server.
@@ -81,6 +81,14 @@ function rewriteForLevel(sentences: string[], readability: Readability): string 
   }
   return out.map(capitalize).join(' ');
 }
+
+// Made-up pages for the plagiarism stub.
+const MOCK_SOURCES = [
+  { title: 'Remote work - Wikipedia', url: 'https://en.wikipedia.org/wiki/Remote_work' },
+  { title: 'The Future of Work After the Pandemic', url: 'https://www.researchgate.net/publication/future-of-work' },
+  { title: 'How Asynchronous Teams Communicate', url: 'https://medium.com/@teamwork/async-communication' },
+  { title: 'Productivity and Distributed Teams', url: 'https://www.britannica.com/topic/productivity' },
+];
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const endWithPeriod = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`);
@@ -178,6 +186,45 @@ export const mockAiClient: AiClient = {
         'The image looks like a generated stock photo. Text in the scene is unusually crisp and evenly set, ' +
         'which is typical of recent image models. The skin is too smooth, logos are slightly deformed and ' +
         `the anatomy of the fingers is irregular.${watermark}`,
+    };
+  },
+
+  // Some sentences are "found" online, the same way every time. Like ZeroGPT, a sentence
+  // shows up on several sources, so the total counts each matched word once.
+  async checkPlagiarism({ text }) {
+    await delay(2500);
+    const totalWords = countWords(text);
+    const matched = splitSentences(text).filter((s) => hashScore(`plagiarism:${s}`) >= 75);
+    const matches: TextRange[] = [];
+    let from = 0;
+    for (const sentence of matched) {
+      const start = text.indexOf(sentence, from);
+      if (start < 0) continue;
+      matches.push({ start, end: start + sentence.length });
+      from = start + sentence.length;
+    }
+    const matchedWords = matched.reduce((n, s) => n + countWords(s), 0);
+
+    const sources: PlagiarismSource[] = matched.length
+      ? MOCK_SOURCES.slice(0, 1 + (hashScore(text) % MOCK_SOURCES.length)).map((source, i) => {
+          // Each next source covers a bit less of the matched text
+          const covered = matched.slice(0, Math.max(1, matched.length - i));
+          const words = covered.reduce((n, s) => n + countWords(s), 0);
+          return {
+            ...source,
+            matchedWords: words,
+            percent: Math.round((100 * words) / totalWords),
+          };
+        })
+      : [];
+
+    return {
+      score: totalWords ? Math.round((100 * matchedWords) / totalWords) : 0,
+      totalWords,
+      matchedWords,
+      matches,
+      sources,
+      checkedAt: new Date().toISOString(),
     };
   },
 };

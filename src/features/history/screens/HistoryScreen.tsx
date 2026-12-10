@@ -32,7 +32,7 @@ export default function HistoryScreen() {
           <HistoryRow
             item={item}
             last={index === items.length - 1}
-            onPress={item.detection || item.imageDetection ? () => router.push(`/report/${item.id}`) : undefined}
+            onPress={item.detection || item.imageDetection || item.plagiarism ? () => router.push(`/report/${item.id}`) : undefined}
           />
         </View>
       )}

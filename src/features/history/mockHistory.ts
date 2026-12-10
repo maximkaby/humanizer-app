@@ -1,7 +1,13 @@
 import { Image } from 'react-native';
 
 import type { DetailedScoreValues } from '@/features/detector/detailedScores';
-import { verdictFromScore, type DetectionResult, type ImageDetectionResult, type ImageInput } from '@/lib/ai';
+import {
+  verdictFromScore,
+  type DetectionResult,
+  type ImageDetectionResult,
+  type ImageInput,
+  type PlagiarismSource,
+} from '@/lib/ai';
 
 import type { HistoryItem } from './historySlice';
 
@@ -71,10 +77,129 @@ function imageScan({ id, createdAt, image, result }: MockImageScan): HistoryItem
   };
 }
 
-// A real GPT Image photo; its result is the actual ZeroGPT answer from 2026-12-10.
+type MockPlagiarism = {
+  id: string;
+  createdAt: number;
+  text: string;
+  /** Overall numbers as ZeroGPT returns them: sources overlap, so they don't add up */
+  matchedWords: number;
+  score: number;
+  /** Matched passages, in text order; turned into character ranges */
+  matched: string[];
+  sources: PlagiarismSource[];
+};
+
+function plagiarismCheck({ id, createdAt, text, matchedWords, score, matched, sources }: MockPlagiarism): HistoryItem {
+  const matches = matched.map((part) => {
+    const start = text.indexOf(part);
+    return { start, end: start + part.length };
+  });
+  return {
+    id,
+    tool: 'plagiarism',
+    input: text,
+    output: `${score}%`,
+    plagiarism: {
+      score,
+      totalWords: countWords(text),
+      matchedWords,
+      matches,
+      sources,
+      checkedAt: new Date(createdAt).toISOString(),
+    },
+    createdAt,
+  };
+}
+
+// The first four sentences are the opening of Wikipedia's "Python (programming language)".
+const PYTHON_TEXT =
+  'Python is a high-level, general-purpose programming language. Its design philosophy emphasizes code ' +
+  'readability with the use of significant indentation. Python is dynamically type-checked and ' +
+  'garbage-collected. It supports multiple programming paradigms, including structured, object-oriented ' +
+  'and functional programming. I started learning it last winter because my brother kept talking about it at dinner.';
+
+const PYTHON_MATCH =
+  'Python is a high-level, general-purpose programming language. Its design philosophy emphasizes code ' +
+  'readability with the use of significant indentation. Python is dynamically type-checked and ' +
+  'garbage-collected. It supports multiple programming paradigms, including structured, object-oriented ' +
+  'and functional programming';
+
+// A real ZeroGPT answer for PYTHON_TEXT (2026-12-10): 56 words, 41 matched, 73%, 9 sources.
+// Mapped the way the server will do it: sorted by share, two spam domains dropped,
+// long GitHub titles cut after their first sentence.
+const PYTHON_SOURCES: PlagiarismSource[] = [
+  {
+    title: 'Python Developer - Naav Tech',
+    url: 'https://naavtech.com/python-developer/',
+    matchedWords: 41,
+    percent: 73,
+  },
+  {
+    title:
+      'GitHub - shrutibalachandran/Introduction-to-Python: Python is a high-level, general-purpose programming language.',
+    url: 'https://github.com/shrutibalachandran/Introduction-to-Python',
+    matchedWords: 39,
+    percent: 69,
+  },
+  {
+    title: 'GitHub - saviojose0656/Introduction-to-Python: Python is a high-level, general-purpose programming language.',
+    url: 'https://github.com/saviojose0656/Introduction-to-Python',
+    matchedWords: 39,
+    percent: 69,
+  },
+  {
+    title: 'Python (programming language) explained',
+    url: 'https://everything.explained.today/Python_(programming_language)/',
+    matchedWords: 38,
+    percent: 67,
+  },
+  {
+    title: 'Python (programming language) - CodeDocs',
+    url: 'https://codedocs.org/what-is/python-programming-language',
+    matchedWords: 34,
+    percent: 60,
+  },
+  {
+    title: 'Python (programming language) - Wikiwand',
+    url: 'https://www.wikiwand.com/en/Python_(programming_language)',
+    matchedWords: 22,
+    percent: 39,
+  },
+  {
+    title: 'Python Full Tutorial',
+    url: 'https://www.tutorialspoint.com/python/python_tutorial.pdf',
+    matchedWords: 8,
+    percent: 14,
+  },
+];
+
+// A real GPT Image photo// A real GPT Image photo; its result is the actual ZeroGPT answer from 2026-12-10.
 const GPT_IMAGE_SAMPLE = Image.resolveAssetSource(require('../../../assets/mock/gpt-image-sample.jpg'))?.uri ?? '';
 
 export const MOCK_HISTORY: HistoryItem[] = [
+  plagiarismCheck({
+    id: 'mock-plagiarism-python',
+    createdAt: Date.now() - 2 * HOUR,
+    text: PYTHON_TEXT,
+    matchedWords: 41,
+    score: 73,
+    matched: [PYTHON_MATCH],
+    sources: PYTHON_SOURCES,
+  }),
+  // A real ZeroGPT answer too: 64 words, nothing found.
+  plagiarismCheck({
+    id: 'mock-plagiarism-original',
+    createdAt: Date.now() - 28 * HOUR,
+    text:
+      'Remote work is a working arrangement in which employees do not commute to a central place of work. ' +
+      'Asynchronous tools let distributed teams share progress without meeting at the same time. ' +
+      'In our team we keep a short written update every Friday, and it replaced two weekly calls. ' +
+      'Studies suggest that productivity in distributed teams depends more on clear goals than on office hours.',
+    matchedWords: 0,
+    score: 0,
+    matched: [],
+    sources: [],
+  }),
   imageScan({
     id: 'mock-image-ai',
     createdAt: Date.now() - 3 * HOUR,

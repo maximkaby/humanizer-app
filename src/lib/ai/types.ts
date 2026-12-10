@@ -81,6 +81,42 @@ export type ImageDetectionResult = {
   analysis?: string;
 };
 
+/** A web page or paper where part of the text was found. */
+export type PlagiarismSource = {
+  /** Page or paper title */
+  title: string;
+  url: string;
+  /** Words of the checked text found on this source */
+  matchedWords: number;
+  /** 0–100, share of the checked text found on this source */
+  percent: number;
+};
+
+/** A part of the checked text: character offsets, end exclusive. */
+export type TextRange = { start: number; end: number };
+
+/**
+ * Shape of `POST /v1/plagiarism`, built on the server from ZeroGPT
+ * `POST /api/detect/textPlagiarism` (tested 2026-12-10). The server sorts sources,
+ * drops spam domains and cleans the text; sources overlap, so their words don't add up.
+ */
+export type PlagiarismResult = {
+  /** 0–100, share of the text found elsewhere (`allpercentmatched`) */
+  score: number;
+  /** `querywords` */
+  totalWords: number;
+  /** Words found on at least one source (`allwordsmatched`) */
+  matchedWords: number;
+  /** Parts of the checked text found online, for highlighting (`highlighted_text_html`) */
+  matches: TextRange[];
+  /** Most matched first (`result`) */
+  sources: PlagiarismSource[];
+  checkedAt: string;
+};
+
+/** ZeroGPT rejects shorter texts. */
+export const PLAGIARISM_MIN_WORDS = 21;
+
 export interface AiClient {
   humanize(input: RewriteInput): Promise<TextResult>;
   detect(input: { text: string }): Promise<DetectionResult>;
@@ -94,4 +130,5 @@ export interface AiClient {
   detectImage(input: ImageInput): Promise<ImageDetectionResult>;
   /** In-Depth Analysis for a finished image check: a vision model looks at the image and the signals. */
   analyzeImage(input: { image: ImageInput; result: ImageDetectionResult }): Promise<AnalysisResult>;
+  checkPlagiarism(input: { text: string }): Promise<PlagiarismResult>;
 }

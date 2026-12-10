@@ -28,6 +28,7 @@ const ICONS = {
   paste: { ios: 'doc.on.clipboard', android: 'content_paste' },
   copy: { ios: 'doc.on.doc', android: 'content_copy' },
   globe: { ios: 'globe', android: 'language' },
+  link: { ios: 'link', android: 'link' },
   sparkles: { ios: 'sparkles', android: 'auto_awesome' },
   external: { ios: 'arrow.up.right', android: 'arrow_outward' },
   check: { ios: 'checkmark', android: 'check' },
