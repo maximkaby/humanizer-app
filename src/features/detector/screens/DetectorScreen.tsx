@@ -1,24 +1,24 @@
 import { nanoid } from '@reduxjs/toolkit';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 
 import { TabScreen } from '@/components/app-header';
 import { AppText } from '@/components/ui/app-text';
+import { CapsuleButton } from '@/components/ui/capsule-button';
 import { Colors, Spacing } from '@/constants/theme';
 import { addHistoryItem } from '@/features/history/historySlice';
-import { HistoryRow } from '@/features/history/components/HistoryRow';
+import { RecentChecks } from '@/features/history/components/RecentChecks';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useComingSoon } from '@/hooks/use-coming-soon';
 import { useTranslation } from '@/hooks/use-translation';
 import { ai } from '@/lib/ai';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useAppDispatch } from '@/store/hooks';
 
 import { DetectorInputCard } from '../components/DetectorInputCard';
 
 const MAX_CHARS = 10_000;
-const RECENT_LIMIT = 5;
 
 /** Text tab: text input, detection and recent scans. */
 export default function DetectorScreen() {
@@ -27,12 +27,6 @@ export default function DetectorScreen() {
   const soon = useComingSoon();
   const [text, setText] = useState('');
   const { run, loading, error } = useAsyncAction(ai.detect);
-
-  const history = useAppSelector((s) => s.history.items);
-  const recent = useMemo(
-    () => history.filter((i) => i.tool === 'detector').slice(0, RECENT_LIMIT),
-    [history],
-  );
 
   const canDetect = text.trim().length > 0 && text.length <= MAX_CHARS && !loading;
 
@@ -68,29 +62,19 @@ export default function DetectorScreen() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive">
-        <DetectorInputCard
-          value={text}
-          onChangeText={setText}
-          maxChars={MAX_CHARS}
-          loading={loading}
-          canDetect={canDetect}
-          onDetect={detect}
-          onPdf={soon}
-          onPaste={paste}
-        />
+        <View style={styles.top}>
+          <DetectorInputCard value={text} onChangeText={setText} maxChars={MAX_CHARS} onPdf={soon} onPaste={paste} />
+          <CapsuleButton
+            title={t('tools.detector.action')}
+            icon="sparkles"
+            onPress={detect}
+            disabled={!canDetect}
+            loading={loading}
+          />
+          {error != null && <AppText color={Colors.red}>{t('common.error')}</AppText>}
+        </View>
 
-        {error != null && <AppText color={Colors.red}>{t('common.error')}</AppText>}
-
-        {recent.length > 0 && (
-          <View style={styles.recent}>
-            <AppText variant="caption" color={Colors.textMuted} style={styles.sectionTitle}>
-              {t('tools.detector.recentScans')}
-            </AppText>
-            {recent.map((item) => (
-              <HistoryRow key={item.id} item={item} onPress={() => router.push(`/report/${item.id}`)} />
-            ))}
-          </View>
-        )}
+        <RecentChecks tool="detector" />
       </ScrollView>
     </TabScreen>
   );
@@ -98,7 +82,6 @@ export default function DetectorScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.background },
-  content: { padding: Spacing.lg, gap: Spacing.xl },
-  recent: { gap: Spacing.sm },
-  sectionTitle: { paddingHorizontal: Spacing.xs },
+  content: { paddingTop: Spacing.sm, paddingBottom: Spacing.xxl },
+  top: { paddingHorizontal: Spacing.lg, gap: 14 },
 });

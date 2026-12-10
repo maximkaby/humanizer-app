@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { CapsuleButton } from '@/components/ui/capsule-button';
 import type { IconName } from '@/components/ui/icon';
 import { Colors, Spacing } from '@/constants/theme';
 
@@ -34,7 +34,7 @@ export function ToolScreen({ children, action }: Props) {
         {children}
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, Spacing.lg) }]}>
-        <PrimaryButton {...action} />
+        <CapsuleButton {...action} />
       </View>
     </KeyboardAvoidingView>
   );

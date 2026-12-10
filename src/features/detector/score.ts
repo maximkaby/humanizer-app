@@ -1,16 +1,13 @@
 import type { ColorValue } from 'react-native';
 
 import { Colors } from '@/constants/theme';
+import { verdictFromScore, type DetectionLabel } from '@/lib/ai';
 import type { TranslationKey } from '@/lib/i18n';
 
-export type ScoreZone = 'ai' | 'mixed' | 'human';
+export type ScoreZone = DetectionLabel;
 
 /** Zones: < 30% human, 30–70% shows signs of AI, ≥ 70% AI. */
-export function getScoreZone(score: number): ScoreZone {
-  if (score >= 70) return 'ai';
-  if (score >= 30) return 'mixed';
-  return 'human';
-}
+export const getScoreZone = verdictFromScore;
 
 export const ZONE_COLORS: Record<ScoreZone, ColorValue> = {
   ai: Colors.red,

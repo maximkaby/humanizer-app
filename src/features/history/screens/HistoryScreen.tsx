@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
@@ -20,11 +20,21 @@ export default function HistoryScreen() {
       style={styles.screen}
       data={items}
       keyExtractor={(item) => item.id}
-      renderItem={({ item }) => (
-        <HistoryRow
-          item={item}
-          onPress={item.detection ? () => router.push(`/report/${item.id}`) : undefined}
-        />
+      // Rows form one grouped block: rounded corners on the first and last cell only.
+      // Full History redesign (search, day groups) is HUM-13.
+      renderItem={({ item, index }) => (
+        <View
+          style={[
+            styles.cell,
+            index === 0 && styles.first,
+            index === items.length - 1 && styles.lastCell,
+          ]}>
+          <HistoryRow
+            item={item}
+            last={index === items.length - 1}
+            onPress={item.detection || item.imageDetection ? () => router.push(`/report/${item.id}`) : undefined}
+          />
+        </View>
       )}
       contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + Spacing.xl }]}
       ListEmptyComponent={
@@ -38,6 +48,9 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.background },
-  list: { padding: Spacing.lg, gap: Spacing.sm },
+  list: { padding: Spacing.lg },
+  cell: { backgroundColor: Colors.surface, overflow: 'hidden' },
+  first: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  lastCell: { borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
   empty: { textAlign: 'center', marginTop: Spacing.xxl },
 });

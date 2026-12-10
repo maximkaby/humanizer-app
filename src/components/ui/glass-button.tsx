@@ -11,9 +11,9 @@ const HAS_GLASS = isGlassEffectAPIAvailable();
 type Props = { icon: IconName; label: string; onPress: () => void; size?: number };
 
 /** Round icon button: Liquid Glass on iOS 26, surface fill on older iOS. */
-export function GlassIconButton({ icon, label, onPress, size = 40 }: Props) {
+export function GlassButton({ icon, label, onPress, size = 44 }: Props) {
   const shape = { width: size, height: size, borderRadius: size / 2 };
-  const content = <Icon name={icon} size={size * 0.48} color={Colors.accent} />;
+  const content = <Icon name={icon} size={size * 0.48} color={Colors.text} />;
 
   return (
     <Pressable
