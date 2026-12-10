@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Colors } from '@/constants/theme';
 
@@ -19,7 +19,7 @@ type Props<T extends string> = {
 const HEIGHT = 36;
 const INSET = 2;
 
-/** Capsule switch: grey track, the selected option is a white capsule that slides between options. */
+/** Capsule switch: grey track, the selected option is a white capsule that moves between options. */
 export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel, style }: Props<T>) {
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.findIndex((o) => o.value === value));
@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
   const x = useSharedValue(0);
 
   useEffect(() => {
-    x.set(withSpring(index * segment, { damping: 22, stiffness: 260 }));
+    x.set(withTiming(index * segment, { duration: 180, easing: Easing.out(Easing.quad) }));
   }, [index, segment, x]);
 
   const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
