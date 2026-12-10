@@ -1,47 +1,48 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { Icon } from '@/components/ui/icon';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-import { getTool } from '@/features/tools/tools';
+import { ZONE_COLORS, getScoreZone } from '@/features/detector/score';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatTimeAgo } from '@/lib/format';
+import type { TranslationKey } from '@/lib/i18n';
 
-import type { HistoryItem } from '../historySlice';
+import type { HistoryItem, HistoryTool } from '../historySlice';
+
+const TOOL_LABELS: Record<HistoryTool, TranslationKey> = {
+  detector: 'tools.detector.scanSource',
+  humanizer: 'tools.humanizer.title',
+  paraphraser: 'tools.paraphraser.title',
+};
 
 type Props = { item: HistoryItem; onPress?: () => void };
 
+/** Строка истории: цветная полоска по оценке, начало текста, «3 ч назад · Текст», процент. */
 export function HistoryRow({ item, onPress }: Props) {
-  const { t, locale } = useTranslation();
-  const tool = getTool(item.tool);
-  const time = new Date(item.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const { t } = useTranslation();
+  const color = item.aiScore != null ? ZONE_COLORS[getScoreZone(item.aiScore)] : Colors.accent;
 
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={onPress}
+      disabled={!onPress}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
-      <View style={[styles.icon, { backgroundColor: tool.background }]}>
-        {tool.icon.kind === 'symbol' ? (
-          <Icon name={tool.icon.name} size={16} color={tool.color} />
-        ) : (
-          <AppText variant="caption" color={tool.color} style={styles.textIcon}>
-            {tool.icon.text}
-          </AppText>
-        )}
-      </View>
+      <View style={[styles.bar, { backgroundColor: color }]} />
 
       <View style={styles.body}>
-        <AppText numberOfLines={1}>{item.input}</AppText>
+        <AppText numberOfLines={1} style={styles.title}>
+          {item.input}
+        </AppText>
         <AppText variant="caption" color={Colors.textMuted}>
-          {t(tool.title)} · {time}
+          {formatTimeAgo(item.createdAt, t)} · {t(TOOL_LABELS[item.tool])}
         </AppText>
       </View>
 
       {item.aiScore != null && (
-        <View style={styles.badge}>
-          <AppText variant="caption" color={Colors.orange} style={styles.badgeText}>
-            {t('tools.detector.aiScore', { score: item.aiScore })}
-          </AppText>
-        </View>
+        <AppText variant="headline" color={color}>
+          {item.aiScore}%
+        </AppText>
       )}
     </Pressable>
   );
@@ -54,16 +55,11 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     backgroundColor: Colors.surface,
     borderRadius: Radius.lg,
-    padding: Spacing.md,
+    paddingVertical: Spacing.md,
+    paddingRight: Spacing.lg,
+    paddingLeft: Spacing.md,
   },
-  icon: { width: 36, height: 36, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  textIcon: { fontWeight: '800' },
+  bar: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
   body: { flex: 1, gap: 2 },
-  badge: {
-    backgroundColor: Colors.orangeSoft,
-    borderRadius: Radius.sm,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 3,
-  },
-  badgeText: { fontWeight: '700' },
+  title: { fontWeight: '600' },
 });

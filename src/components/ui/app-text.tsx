@@ -1,4 +1,4 @@
-import { StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type ColorValue, type TextProps } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 
@@ -6,7 +6,7 @@ type Variant = 'largeTitle' | 'title' | 'headline' | 'body' | 'caption' | 'overl
 
 export type AppTextProps = TextProps & {
   variant?: Variant;
-  color?: string;
+  color?: ColorValue;
 };
 
 export function AppText({ variant = 'body', color = Colors.text, style, ...rest }: AppTextProps) {

@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View, type ColorValue } from 'react-native';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useTranslation } from '@/hooks/use-translation';
@@ -75,7 +75,7 @@ function ActionButton({
   label: string;
   onPress: () => void;
   iconOnly?: boolean;
-  tint?: string;
+  tint?: ColorValue;
 }) {
   return (
     <Pressable
