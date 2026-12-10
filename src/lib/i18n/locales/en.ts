@@ -192,6 +192,16 @@ const en: Translations = {
   history: {
     title: 'History',
     empty: 'Your checks and texts will appear here.',
+    emptyTitle: 'No checks yet',
+    emptyFilter: 'No {{tool}} checks yet',
+    emptyFilterNote: 'Checks from the {{tool}} tab will appear here.',
+    weekCount: '{{count}} checks this week',
+    filterLabel: 'Filter by tool',
+    filter: { all: 'All' },
+    today: 'Today',
+    yesterday: 'Yesterday',
+    sources: '{{count}} sources',
+    noMatches: 'No matches',
   },
 };
 

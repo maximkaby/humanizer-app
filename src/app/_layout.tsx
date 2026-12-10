@@ -47,7 +47,7 @@ function ThemedRoot() {
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="report/[id]" options={{ title: t('report.title') }} />
-        <Stack.Screen name="history" options={{ title: t('history.title') }} />
+        <Stack.Screen name="history" options={{ title: t('history.title'), headerLargeTitleEnabled: true }} />
         <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
       </Stack>
     </ThemeProvider>

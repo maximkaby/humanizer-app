@@ -35,3 +35,20 @@ export function countWords(text: string): number {
   const trimmed = text.trim();
   return trimmed ? trimmed.split(/\s+/).length : 0;
 }
+
+/** "17:41". */
+export function formatTime(timestamp: number, locale: string): string {
+  return new Date(timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+/** Local midnight of the day, as a timestamp: a key to group items by day. */
+export function startOfDay(timestamp: number): number {
+  const d = new Date(timestamp);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+/** "Dec 9" (localized month). */
+export function formatDay(timestamp: number, locale: string): string {
+  return new Date(timestamp).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+}
