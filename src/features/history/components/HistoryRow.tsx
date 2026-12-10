@@ -14,6 +14,7 @@ import type { HistoryItem, HistoryTool } from '../historySlice';
 
 const TOOL_LABELS: Record<HistoryTool, TranslationKey> = {
   detector: 'tools.detector.scanSource',
+  image: 'tools.visual.scanSource',
   humanizer: 'tools.humanizer.title',
   paraphraser: 'tools.paraphraser.title',
 };

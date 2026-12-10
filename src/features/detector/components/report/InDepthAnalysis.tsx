@@ -9,10 +9,12 @@ type Props = {
   loading: boolean;
   failed: boolean;
   onRetry: () => void;
+  /** Shown next to the spinner; defaults to "Analyzing the text…" */
+  loadingLabel?: string;
 };
 
 /** "In-Depth Analysis" paragraph in a grouped block. Arrives after the detection. */
-export function InDepthAnalysis({ analysis, loading, failed, onRetry }: Props) {
+export function InDepthAnalysis({ analysis, loading, failed, onRetry, loadingLabel }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -25,7 +27,7 @@ export function InDepthAnalysis({ analysis, loading, failed, onRetry }: Props) {
         ) : loading ? (
           <View style={styles.status}>
             <ActivityIndicator color={Colors.accent} />
-            <AppText color={Colors.textMuted}>{t('report.analyzing')}</AppText>
+            <AppText color={Colors.textSecondary}>{loadingLabel ?? t('report.analyzing')}</AppText>
           </View>
         ) : failed ? (
           <View style={styles.status}>

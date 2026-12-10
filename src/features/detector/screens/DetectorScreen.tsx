@@ -1,26 +1,24 @@
 import { nanoid } from '@reduxjs/toolkit';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 
 import { TabScreen } from '@/components/app-header';
 import { AppText } from '@/components/ui/app-text';
 import { CapsuleButton } from '@/components/ui/capsule-button';
-import { GroupedList, SectionHeader } from '@/components/ui/grouped-list';
 import { Colors, Spacing } from '@/constants/theme';
 import { addHistoryItem } from '@/features/history/historySlice';
-import { HistoryRow } from '@/features/history/components/HistoryRow';
+import { RecentChecks } from '@/features/history/components/RecentChecks';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useComingSoon } from '@/hooks/use-coming-soon';
 import { useTranslation } from '@/hooks/use-translation';
 import { ai } from '@/lib/ai';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useAppDispatch } from '@/store/hooks';
 
 import { DetectorInputCard } from '../components/DetectorInputCard';
 
 const MAX_CHARS = 10_000;
-const RECENT_LIMIT = 5;
 
 /** Text tab: text input, detection and recent scans. */
 export default function DetectorScreen() {
@@ -29,12 +27,6 @@ export default function DetectorScreen() {
   const soon = useComingSoon();
   const [text, setText] = useState('');
   const { run, loading, error } = useAsyncAction(ai.detect);
-
-  const history = useAppSelector((s) => s.history.items);
-  const recent = useMemo(
-    () => history.filter((i) => i.tool === 'detector').slice(0, RECENT_LIMIT),
-    [history],
-  );
 
   const canDetect = text.trim().length > 0 && text.length <= MAX_CHARS && !loading;
 
@@ -82,24 +74,7 @@ export default function DetectorScreen() {
           {error != null && <AppText color={Colors.red}>{t('common.error')}</AppText>}
         </View>
 
-        {recent.length > 0 && (
-          <>
-            <SectionHeader
-              title={t('tools.detector.recentScans')}
-              action={{ label: t('common.seeAll'), onPress: () => router.push('/history') }}
-            />
-            <GroupedList>
-              {recent.map((item, i) => (
-                <HistoryRow
-                  key={item.id}
-                  item={item}
-                  last={i === recent.length - 1}
-                  onPress={() => router.push(`/report/${item.id}`)}
-                />
-              ))}
-            </GroupedList>
-          </>
-        )}
+        <RecentChecks tool="detector" />
       </ScrollView>
     </TabScreen>
   );

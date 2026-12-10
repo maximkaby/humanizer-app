@@ -23,3 +23,9 @@ export function formatDateTime(date: Date, locale: string): string {
   const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
   return `${day} · ${time}`;
 }
+
+/** 1_234_567 → "1.2 MB", 2048 → "2 KB". */
+export function formatBytes(bytes: number): string {
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1000))} KB`;
+}

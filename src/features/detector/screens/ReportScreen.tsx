@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { GroupedList, SectionHeader } from '@/components/ui/grouped-list';
-import { GlassToolbar, ToolbarButton } from '@/components/ui/glass-toolbar';
 import { MeterRow } from '@/components/ui/meter-row';
 import { Colors, Spacing } from '@/constants/theme';
 import { removeHistoryItem, setDetectionAnalysis } from '@/features/history/historySlice';
@@ -17,6 +16,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 import { InDepthAnalysis } from '../components/report/InDepthAnalysis';
 import { ReportHero } from '../components/report/ReportHero';
+import { REPORT_TOOLBAR_HEIGHT, ReportToolbar } from '../components/report/ReportToolbar';
 import { SentenceList } from '../components/report/SentenceList';
 import { getDetailedScores } from '../detailedScores';
 import { ZONE_COLORS, ZONE_VERDICTS, getScoreZone } from '../score';
@@ -91,7 +91,7 @@ export default function ReportScreen() {
     <View style={styles.screen}>
       <ScrollView
         style={styles.screen}
-        contentContainerStyle={{ paddingBottom: insets.bottom + TOOLBAR_HEIGHT + Spacing.xxl }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + REPORT_TOOLBAR_HEIGHT + Spacing.xxl }}
         contentInsetAdjustmentBehavior="automatic">
         <ReportHero result={result} />
 
@@ -124,23 +124,13 @@ export default function ReportScreen() {
         </AppText>
       </ScrollView>
 
-      <View style={[styles.toolbar, { bottom: insets.bottom + Spacing.sm }]} pointerEvents="box-none">
-        <GlassToolbar>
-          <ToolbarButton icon="upload" label={t('report.share')} onPress={share} />
-          {/* PDF export needs a native module (expo-print); comes later */}
-          <ToolbarButton icon="download" label={t('report.pdf')} onPress={soon} />
-          <ToolbarButton icon="trash" label={t('report.delete')} onPress={remove} tint={Colors.red} showLabel={false} />
-        </GlassToolbar>
-      </View>
+      <ReportToolbar onShare={share} onPdf={soon} onDelete={remove} />
     </View>
   );
 }
 
-const TOOLBAR_HEIGHT = 60;
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.background },
   footer: { marginTop: Spacing.lg, marginHorizontal: 20 },
-  toolbar: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   empty: { textAlign: 'center', marginTop: Spacing.xxl, paddingHorizontal: Spacing.lg },
 });

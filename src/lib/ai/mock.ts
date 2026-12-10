@@ -86,4 +86,42 @@ export const mockAiClient: AiClient = {
     await delay(1100);
     return { text: `[${tone}] ${splitSentences(text).reverse().join(' ')}` };
   },
+
+  // Shaped like the real ZeroGPT answer for a GPT Image photo (2026-12-10):
+  // result 99, SynthID 99.99, ml_model AI 97.46, source GPT Image 96.59, no EXIF, no C2PA.
+  // The same file always gets the same score.
+  async detectImage({ name, size }) {
+    await delay(1600);
+    const aiScore = hashScore(`${name}:${size ?? 0}`);
+    const verdict = verdictFromScore(aiScore);
+    const ai = verdict === 'ai';
+    return {
+      aiScore,
+      verdict,
+      watermark: ai && aiScore >= 90 ? { label: 'OpenAI GPT-Image-2 SynthID', confidence: 99.99 } : undefined,
+      classifier: { aiGenerated: verdict !== 'human', confidence: verdict === 'human' ? 100 - aiScore : aiScore },
+      sourceModel: ai ? { label: 'GPT Image', confidence: 96.59 } : undefined,
+      hasCameraMetadata: verdict === 'human',
+      c2pa: 'absent',
+      checkedAt: new Date().toISOString(),
+    };
+  },
+
+  async analyzeImage({ result }) {
+    await delay(1800);
+    if (result.verdict === 'human') {
+      return {
+        summary:
+          'The image looks like an ordinary camera photo. Lighting, noise and lens blur are uneven in a natural way, ' +
+          'small details such as hands and text hold together, and the file keeps its camera data.',
+      };
+    }
+    const watermark = result.watermark ? ` An invisible ${result.watermark.label} watermark confirms the result.` : '';
+    return {
+      summary:
+        'The image looks like a generated stock photo. Text in the scene is unusually crisp and evenly set, ' +
+        'which is typical of recent image models. The skin is too smooth, logos are slightly deformed and ' +
+        `the anatomy of the fingers is irregular.${watermark}`,
+    };
+  },
 };
