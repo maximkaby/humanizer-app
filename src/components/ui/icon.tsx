@@ -1,0 +1,52 @@
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import type { ColorValue } from 'react-native';
+
+import { Colors } from '@/constants/theme';
+
+// Один словарь иконок на всё приложение: iOS — SF Symbols, Android/web — Material Symbols.
+const ICONS = {
+  home: { ios: 'house', android: 'home' },
+  scan: { ios: 'viewfinder', android: 'crop_free' },
+  history: { ios: 'clock', android: 'history' },
+  humanizer: { ios: 'person.wave.2', android: 'record_voice_over' },
+  search: { ios: 'magnifyingglass', android: 'search' },
+  paraphrase: { ios: 'arrow.triangle.2.circlepath', android: 'sync' },
+  mail: { ios: 'envelope', android: 'mail' },
+  lightbulb: { ios: 'lightbulb', android: 'lightbulb' },
+  laptop: { ios: 'laptopcomputer', android: 'laptop' },
+  chevronRight: { ios: 'chevron.right', android: 'chevron_right' },
+  chevronDown: { ios: 'chevron.down', android: 'expand_more' },
+  gift: { ios: 'gift', android: 'card_giftcard' },
+  settings: { ios: 'gearshape', android: 'settings' },
+  mic: { ios: 'mic.fill', android: 'mic' },
+  docScan: { ios: 'doc.viewfinder', android: 'document_scanner' },
+  upload: { ios: 'square.and.arrow.up', android: 'upload' },
+  paste: { ios: 'doc.on.clipboard', android: 'content_paste' },
+  copy: { ios: 'doc.on.doc', android: 'content_copy' },
+  globe: { ios: 'globe', android: 'language' },
+  sparkles: { ios: 'sparkles', android: 'auto_awesome' },
+  external: { ios: 'arrow.up.right', android: 'arrow_outward' },
+  check: { ios: 'checkmark', android: 'check' },
+  close: { ios: 'xmark', android: 'close' },
+  person: { ios: 'person.crop.circle', android: 'person' },
+  trash: { ios: 'trash', android: 'delete' },
+} as const satisfies Record<string, Extract<SymbolViewProps['name'], object>>;
+
+export type IconName = keyof typeof ICONS;
+
+type Props = {
+  name: IconName;
+  size?: number;
+  color?: ColorValue;
+};
+
+export function Icon({ name, size = 20, color = Colors.text }: Props) {
+  const symbol = ICONS[name];
+  return (
+    <SymbolView
+      name={{ ios: symbol.ios, android: symbol.android, web: symbol.android }}
+      size={size}
+      tintColor={color}
+    />
+  );
+}
