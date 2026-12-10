@@ -9,7 +9,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 import { setLocale, setTheme, type ThemePreference } from '../settingsSlice';
 
-// Названия языков — на самих языках, чтобы человек нашёл свой при любом интерфейсе
+// Language names in their own language, so people can find theirs whatever the UI language
 const LOCALE_NAMES: Record<AppLocale, string> = { ru: 'Русский', en: 'English' };
 
 export default function SettingsScreen() {

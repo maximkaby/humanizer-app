@@ -9,7 +9,7 @@ import { useAppSelector } from '@/store/hooks';
 
 import { DetectionSummary } from '../components/DetectionSummary';
 
-// Временный отчёт: полноценный экран Analysis Report — HUM-7.
+// Temporary report; the full Analysis Report screen is HUM-7.
 export default function ReportScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();

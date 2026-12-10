@@ -17,7 +17,7 @@ type Props = {
   onPaste: () => void;
 };
 
-/** Карточка ввода на вкладке Text: заголовок со счётчиком, поле, кнопки Detect AI / PDF / Paste. */
+/** Input card on the Text tab: header with counter, text field, Detect AI / PDF / Paste buttons. */
 export function DetectorInputCard({
   value,
   onChangeText,

@@ -9,9 +9,9 @@ export type HistoryItem = {
   tool: HistoryTool;
   input: string;
   output: string;
-  /** Для детектора — процент ИИ, чтобы показать бейдж */
+  /** Detector only: AI percentage for the badge */
   aiScore?: number;
-  /** Для детектора — полный результат, чтобы снова открыть отчёт */
+  /** Detector only: full result, so the report can be reopened */
   detection?: DetectionResult;
   createdAt: number;
 };
@@ -28,7 +28,7 @@ const historySlice = createSlice({
       reducer: (state, action: PayloadAction<HistoryItem>) => {
         state.items.unshift(action.payload);
       },
-      // id можно передать заранее, чтобы сразу открыть отчёт по нему
+      // The id may be passed in advance to open the report right away
       prepare: (item: Omit<HistoryItem, 'id' | 'createdAt'> & { id?: string }) => ({
         payload: { ...item, id: item.id ?? nanoid(), createdAt: Date.now() },
       }),

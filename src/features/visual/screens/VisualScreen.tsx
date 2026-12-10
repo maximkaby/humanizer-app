@@ -1,7 +1,7 @@
 import { ComingSoonTab } from '@/components/coming-soon-tab';
 import { useTranslation } from '@/hooks/use-translation';
 
-// Заглушка до HUM-12
+// Placeholder until HUM-12
 export default function VisualScreen() {
   const { t } = useTranslation();
   return (

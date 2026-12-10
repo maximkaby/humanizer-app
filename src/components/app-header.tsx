@@ -8,7 +8,7 @@ import { GlassIconButton } from '@/components/ui/glass-icon-button';
 import { Colors, Spacing } from '@/constants/theme';
 import { useTranslation } from '@/hooks/use-translation';
 
-/** Шапка вкладок: название приложения и стеклянные кнопки «История» и «Настройки». */
+/** Tab header: app name and glass History and Settings buttons. */
 export function AppHeader() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -26,7 +26,7 @@ export function AppHeader() {
   );
 }
 
-/** Каркас вкладки: шапка сверху, содержимое под ней. Native tabs не дают общую шапку. */
+/** Tab layout: header on top, content below. Native tabs have no shared header. */
 export function TabScreen({ children }: { children: ReactNode }) {
   return (
     <View style={styles.screen}>

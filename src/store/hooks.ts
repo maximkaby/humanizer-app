@@ -2,6 +2,6 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import type { AppDispatch, RootState } from './index';
 
-// Используй эти хуки вместо обычных useDispatch/useSelector — они уже типизированы
+// Use these hooks instead of plain useDispatch/useSelector: they are already typed
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
 export const useAppSelector = useSelector.withTypes<RootState>();

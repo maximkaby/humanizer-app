@@ -14,7 +14,7 @@ type Props = {
   onChange: (value: OutputLanguage) => void;
 };
 
-/** «Язык вывода (опционально)» — строка-селект, открывающая список снизу. */
+/** "Output language (optional)": a select row that opens a bottom list. */
 export function LanguageSelect({ value, onChange }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();

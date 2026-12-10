@@ -8,7 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { AppText } from './app-text';
 import { Icon } from './icon';
 
-/** Карточка с результатом и кнопкой «Копировать». */
+/** Result card with a Copy button. */
 export function ResultCard({ text }: { text: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);

@@ -9,7 +9,7 @@ import { useAppSelector } from '@/store/hooks';
 
 import { HistoryRow } from '../components/HistoryRow';
 
-// Простой список. Поиск и фильтры — HUM-13.
+// Plain list. Search and filters are HUM-13.
 export default function HistoryScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();

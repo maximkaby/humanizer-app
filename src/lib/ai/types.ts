@@ -1,5 +1,5 @@
-// Контракт с будущим сервером. Когда появится бэкенд — реализуй AiClient
-// поверх fetch и подмени экспорт в lib/ai/index.ts. Экраны трогать не придётся.
+// Contract with the future server. When the backend exists, implement AiClient
+// on top of fetch and swap the export in lib/ai/index.ts. Screens stay unchanged.
 
 export type OutputLanguage = 'auto' | 'en' | 'ru' | 'uk' | 'pl' | 'de' | 'es' | 'fr';
 export const OUTPUT_LANGUAGES: OutputLanguage[] = ['auto', 'en', 'ru', 'uk', 'pl', 'de', 'es', 'fr'];
@@ -11,7 +11,7 @@ export type TextResult = { text: string };
 
 export type DetectionSentence = { text: string; label: 'ai' | 'mixed' | 'human' };
 export type DetectionResult = {
-  /** 0–100, вероятность, что текст написан ИИ */
+  /** 0–100, probability that the text was written by AI */
   aiScore: number;
   sentences: DetectionSentence[];
 };

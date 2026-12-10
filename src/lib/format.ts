@@ -2,7 +2,7 @@ import type { TranslationKey } from '@/lib/i18n';
 
 type Translate = (key: TranslationKey, options?: Record<string, string | number>) => string;
 
-/** «только что», «5 мин назад», «3 ч назад», «2 дн назад». */
+/** "just now", "5 min ago", "3 hr ago", "2 d ago". */
 export function formatTimeAgo(timestamp: number, t: Translate, now = Date.now()): string {
   const minutes = Math.floor((now - timestamp) / 60_000);
   if (minutes < 1) return t('time.justNow');
@@ -12,7 +12,7 @@ export function formatTimeAgo(timestamp: number, t: Translate, now = Date.now())
   return t('time.daysAgo', { count: Math.floor(hours / 24) });
 }
 
-/** 10000 → «10 000». Без Intl, чтобы одинаково работало на всех движках. */
+/** 10000 → "10 000". No Intl, so it behaves the same on every JS engine. */
 export function formatNumber(value: number): string {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }

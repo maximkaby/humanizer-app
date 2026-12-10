@@ -1,6 +1,6 @@
 import type { AiClient, DetectionSentence } from './types';
 
-// Заглушка: отвечает фейковыми данными с задержкой, как настоящий сервер.
+// Stub: answers with fake data after a delay, like a real server.
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
