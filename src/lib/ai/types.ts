@@ -1,11 +1,15 @@
 // Contract with the future server. When the backend exists, implement AiClient
 // on top of fetch and swap the export in lib/ai/index.ts. Screens stay unchanged.
 
-export type OutputLanguage = 'auto' | 'en' | 'ru' | 'uk' | 'pl' | 'de' | 'es' | 'fr';
-export const OUTPUT_LANGUAGES: OutputLanguage[] = ['auto', 'en', 'ru', 'uk', 'pl', 'de', 'es', 'fr'];
+/**
+ * Writing level for Humanize and Paraphrase. The server maps it to the provider's
+ * readability value: High School, University, Doctorate, Journalist, Marketing.
+ */
+export type Readability = 'highSchool' | 'college' | 'doctorate' | 'journalist' | 'marketing';
+export const READABILITY_LEVELS: Readability[] = ['highSchool', 'college', 'doctorate', 'journalist', 'marketing'];
 
-export type Tone = 'general' | 'casual' | 'formal' | 'friendly' | 'funny';
-export const TONES: Tone[] = ['general', 'casual', 'formal', 'friendly', 'funny'];
+/** Shape of `POST /v1/humanize` and `POST /v1/paraphrase`. */
+export type RewriteInput = { text: string; readability: Readability };
 
 export type TextResult = { text: string };
 
@@ -78,7 +82,7 @@ export type ImageDetectionResult = {
 };
 
 export interface AiClient {
-  humanize(input: { text: string; language: OutputLanguage }): Promise<TextResult>;
+  humanize(input: RewriteInput): Promise<TextResult>;
   detect(input: { text: string }): Promise<DetectionResult>;
   /** In-Depth Analysis for a finished detection. */
   analyze(input: {
@@ -86,7 +90,7 @@ export interface AiClient {
     aiScore: number;
     sentences: DetectionSentence[];
   }): Promise<AnalysisResult>;
-  paraphrase(input: { text: string; tone: Tone; language: OutputLanguage }): Promise<TextResult>;
+  paraphrase(input: RewriteInput): Promise<TextResult>;
   detectImage(input: ImageInput): Promise<ImageDetectionResult>;
   /** In-Depth Analysis for a finished image check: a vision model looks at the image and the signals. */
   analyzeImage(input: { image: ImageInput; result: ImageDetectionResult }): Promise<AnalysisResult>;

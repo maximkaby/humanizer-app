@@ -1,4 +1,4 @@
-import type { AiClient, DetectionSentence } from './types';
+import type { AiClient, DetectionSentence, Readability } from './types';
 import { verdictFromScore } from './verdict';
 
 // Stub: answers with fake data after a delay, like a real server.
@@ -26,14 +26,69 @@ function hashScore(text: string): number {
   return Math.round(100 * Math.sqrt(r));
 }
 
+type Swap = [RegExp, string];
+
+const PLAIN: Swap[] = [
+  [/\butiliz(e|es|ed|ing)\b/gi, 'us$1'],
+  [/\bfurthermore,?\s*/gi, 'also '],
+  [/\bhowever,?\s*/gi, 'but '],
+  [/\bsignificant\b/gi, 'big'],
+  [/\bfundamentally\s+/gi, ''],
+  [/\bit is important to note that\s*/gi, ''],
+];
+const FORMAL: Swap[] = [
+  [/\bfundamentally\b/gi, 'profoundly'],
+  [/\bwide range\b/gi, 'broad spectrum'],
+  [/\bnow\b/gi, 'currently'],
+  [/\bbig\b/gi, 'substantial'],
+];
+const SCHOLARLY: Swap[] = [
+  [/\bway\b/gi, 'manner'],
+  [/\bshift\b/gi, 'transition'],
+  [/\bpresents\b/gi, 'poses'],
+  [/\buse\b/gi, 'employ'],
+  [/\bshows?\b/gi, 'demonstrates'],
+];
+const PUNCHY: Swap[] = [
+  [/\b(important|good|useful)\b/gi, 'powerful'],
+  [/\b(easy|simple)\b/gi, 'effortless'],
+];
+
+const applySwaps = (text: string, swaps: Swap[]) => swaps.reduce((t, [re, to]) => t.replace(re, to), text);
+
+/** Fake rewrite whose output visibly depends on the level, so the UI can be checked. */
+function rewriteForLevel(sentences: string[], readability: Readability): string {
+  const plain = sentences.map((s) => applySwaps(s, PLAIN));
+  let out: string[];
+  switch (readability) {
+    case 'highSchool':
+      // Shorter sentences: split at ", and" and "; "
+      out = plain.flatMap((s) => s.split(/,\s+and\s+|;\s+/)).map(endWithPeriod);
+      break;
+    case 'journalist':
+      out = plain.map(endWithPeriod);
+      break;
+    case 'college':
+      out = sentences.map((s) => applySwaps(s, FORMAL));
+      break;
+    case 'doctorate':
+      out = sentences.map((s) => applySwaps(applySwaps(s, FORMAL), SCHOLARLY));
+      break;
+    case 'marketing':
+      out = plain.map((s) => applySwaps(s, PUNCHY));
+      if (out.length) out[out.length - 1] = out[out.length - 1].replace(/[.!?…]*$/, '!');
+      break;
+  }
+  return out.map(capitalize).join(' ');
+}
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const endWithPeriod = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`);
+
 export const mockAiClient: AiClient = {
-  async humanize({ text }) {
+  async humanize({ text, readability }) {
     await delay(1200);
-    return {
-      text: splitSentences(text)
-        .map((s) => s.replace(/\bhowever\b/gi, 'but').replace(/\butilize\b/gi, 'use'))
-        .join(' '),
-    };
+    return { text: rewriteForLevel(splitSentences(text), readability) };
   },
 
   async detect({ text }) {
@@ -82,9 +137,10 @@ export const mockAiClient: AiClient = {
     };
   },
 
-  async paraphrase({ text, tone }) {
+  async paraphrase({ text, readability }) {
     await delay(1100);
-    return { text: `[${tone}] ${splitSentences(text).reverse().join(' ')}` };
+    // Paraphrase also reorders sentences, so it differs from Humanize
+    return { text: rewriteForLevel(splitSentences(text).reverse(), readability) };
   },
 
   // Shaped like the real ZeroGPT answer for a GPT Image photo (2026-12-10):

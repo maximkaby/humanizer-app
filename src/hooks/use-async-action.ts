@@ -19,8 +19,10 @@ export function useAsyncAction<TArgs extends unknown[], TResult>(
       setError(null);
       try {
         const result = await fn(...args);
-        // Ignore the response if a newer request was started meanwhile
-        if (id === requestId.current) setData(result);
+        // A newer request or reset() happened meanwhile: drop the response,
+        // so callers don't save it either
+        if (id !== requestId.current) return null;
+        setData(result);
         return result;
       } catch (e) {
         if (id === requestId.current) setError(e);
