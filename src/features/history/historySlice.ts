@@ -1,14 +1,18 @@
 import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit';
 
-import type { ToolId } from '@/features/tools/tools';
+import type { DetectionResult } from '@/lib/ai';
+
+export type HistoryTool = 'detector' | 'humanizer' | 'paraphraser';
 
 export type HistoryItem = {
   id: string;
-  tool: ToolId;
+  tool: HistoryTool;
   input: string;
   output: string;
   /** Для детектора — процент ИИ, чтобы показать бейдж */
   aiScore?: number;
+  /** Для детектора — полный результат, чтобы снова открыть отчёт */
+  detection?: DetectionResult;
   createdAt: number;
 };
 
@@ -24,8 +28,9 @@ const historySlice = createSlice({
       reducer: (state, action: PayloadAction<HistoryItem>) => {
         state.items.unshift(action.payload);
       },
-      prepare: (item: Omit<HistoryItem, 'id' | 'createdAt'>) => ({
-        payload: { ...item, id: nanoid(), createdAt: Date.now() },
+      // id можно передать заранее, чтобы сразу открыть отчёт по нему
+      prepare: (item: Omit<HistoryItem, 'id' | 'createdAt'> & { id?: string }) => ({
+        payload: { ...item, id: item.id ?? nanoid(), createdAt: Date.now() },
       }),
     },
     removeHistoryItem: (state, action: PayloadAction<string>) => {

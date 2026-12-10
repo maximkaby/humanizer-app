@@ -5,7 +5,11 @@ import { Colors } from '@/constants/theme';
 
 // Один словарь иконок на всё приложение: iOS — SF Symbols, Android/web — Material Symbols.
 const ICONS = {
-  home: { ios: 'house', android: 'home' },
+  text: { ios: 'doc.text', android: 'description' },
+  visual: { ios: 'photo', android: 'image' },
+  audio: { ios: 'music.note', android: 'music_note' },
+  plagiarism: { ios: 'doc.text.magnifyingglass', android: 'plagiarism' },
+  pdf: { ios: 'doc', android: 'picture_as_pdf' },
   scan: { ios: 'viewfinder', android: 'crop_free' },
   history: { ios: 'clock', android: 'history' },
   humanizer: { ios: 'person.wave.2', android: 'record_voice_over' },

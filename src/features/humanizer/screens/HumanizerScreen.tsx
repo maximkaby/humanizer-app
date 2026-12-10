@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Keyboard } from 'react-native';
 
+import { TabScreen } from '@/components/app-header';
 import { ToolScreen } from '@/components/tool-screen';
 import { AppText } from '@/components/ui/app-text';
 import { LanguageSelect } from '@/components/ui/language-select';
@@ -31,23 +32,25 @@ export default function HumanizerScreen() {
   };
 
   return (
-    <ToolScreen
-      action={{
-        title: t('tools.humanizer.action'),
-        icon: 'humanizer',
-        onPress: submit,
-        loading,
-        disabled: words === 0 || words > MAX_WORDS,
-      }}>
-      <TextInputCard
-        value={text}
-        onChangeText={setText}
-        placeholder={t('tools.humanizer.placeholder')}
-        maxWords={MAX_WORDS}
-      />
-      <LanguageSelect value={language} onChange={setLanguage} />
-      {error != null && <AppText color={Colors.red}>{t('common.error')}</AppText>}
-      {data && <ResultCard text={data.text} />}
-    </ToolScreen>
+    <TabScreen>
+      <ToolScreen
+        action={{
+          title: t('tools.humanizer.action'),
+          icon: 'humanizer',
+          onPress: submit,
+          loading,
+          disabled: words === 0 || words > MAX_WORDS,
+        }}>
+        <TextInputCard
+          value={text}
+          onChangeText={setText}
+          placeholder={t('tools.humanizer.placeholder')}
+          maxWords={MAX_WORDS}
+        />
+        <LanguageSelect value={language} onChange={setLanguage} />
+        {error != null && <AppText color={Colors.red}>{t('common.error')}</AppText>}
+        {data && <ResultCard text={data.text} />}
+      </ToolScreen>
+    </TabScreen>
   );
 }

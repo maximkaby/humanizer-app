@@ -33,25 +33,8 @@ export const mockAiClient: AiClient = {
     return { aiScore, sentences };
   },
 
-  async fixGrammar({ text }) {
-    await delay(900);
-    const fixed = splitSentences(text)
-      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-      .map((s) => (/[.!?…]$/.test(s) ? s : `${s}.`))
-      .join(' ')
-      .replace(/\s{2,}/g, ' ');
-    return { text: fixed };
-  },
-
   async paraphrase({ text, tone }) {
     await delay(1100);
     return { text: `[${tone}] ${splitSentences(text).reverse().join(' ')}` };
-  },
-
-  async writeEmail({ points, type, tone }) {
-    await delay(1300);
-    return {
-      text: `Subject: ${type}\n\nHello,\n\n${points.trim()}\n\nBest regards,\n— (${tone})`,
-    };
   },
 };

@@ -3,24 +3,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useTranslation } from '@/hooks/use-translation';
-import type { DetectionResult, DetectionSentence } from '@/lib/ai';
+import type { DetectionResult } from '@/lib/ai';
 
-const LABEL_COLORS: Record<DetectionSentence['label'], string> = {
-  ai: Colors.orange,
-  mixed: Colors.blue,
-  human: Colors.green,
-};
+import { ZONE_COLORS, ZONE_SOFT_COLORS, ZONE_VERDICTS, getScoreZone } from '../score';
 
-// Упрощённый результат на этапе 1. Полноценный экран со шкалой — на этапе 2.
+// Упрощённый результат. Полноценный экран Analysis Report — HUM-7.
 export function DetectionSummary({ result }: { result: DetectionResult }) {
   const { t } = useTranslation();
-  const verdict =
-    result.aiScore >= 70
-      ? t('tools.detector.verdictAi')
-      : result.aiScore >= 30
-        ? t('tools.detector.verdictMixed')
-        : t('tools.detector.verdictHuman');
-  const color = result.aiScore >= 70 ? Colors.orange : result.aiScore >= 30 ? Colors.blue : Colors.green;
+  const zone = getScoreZone(result.aiScore);
+  const verdict = t(ZONE_VERDICTS[zone]);
+  const color = ZONE_COLORS[zone];
 
   return (
     <View style={styles.card}>
@@ -39,7 +31,7 @@ export function DetectionSummary({ result }: { result: DetectionResult }) {
             key={i}
             style={{
               color: Colors.text,
-              backgroundColor: s.label === 'human' ? undefined : `${LABEL_COLORS[s.label]}33`,
+              backgroundColor: s.label === 'human' ? undefined : ZONE_SOFT_COLORS[s.label],
             }}>
             {s.text}{' '}
           </Text>
