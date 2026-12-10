@@ -13,7 +13,7 @@ export function ModeSwitch({ value, onChange }: Props) {
   const { t } = useTranslation();
 
   return (
-    <SegmentedControl<RewriteMode>
+    <SegmentedControl
       options={[
         { value: 'humanize', label: t('tools.humanizer.modeHumanize') },
         { value: 'paraphrase', label: t('tools.humanizer.modeParaphrase') },
