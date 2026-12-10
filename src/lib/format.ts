@@ -16,3 +16,10 @@ export function formatTimeAgo(timestamp: number, t: Translate, now = Date.now())
 export function formatNumber(value: number): string {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
+
+/** "Dec 09, 2026 · 18:11" (localized month). Intl is fine here: Hermes on iOS ships it. */
+export function formatDateTime(date: Date, locale: string): string {
+  const day = date.toLocaleDateString(locale, { month: 'short', day: '2-digit', year: 'numeric' });
+  const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
+  return `${day} · ${time}`;
+}

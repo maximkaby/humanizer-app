@@ -1,7 +1,10 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { ListRow } from '@/components/ui/grouped-list';
+import { Icon } from '@/components/ui/icon';
+import { ScoreRing } from '@/components/ui/score-ring';
+import { Colors } from '@/constants/theme';
 import { ZONE_COLORS, getScoreZone } from '@/features/detector/score';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatTimeAgo } from '@/lib/format';
@@ -15,51 +18,51 @@ const TOOL_LABELS: Record<HistoryTool, TranslationKey> = {
   paraphraser: 'tools.paraphraser.title',
 };
 
-type Props = { item: HistoryItem; onPress?: () => void };
+type Props = { item: HistoryItem; onPress?: () => void; last?: boolean };
 
-/** History row: score-colored bar, text preview, "3 hr ago · Text", percentage. */
-export function HistoryRow({ item, onPress }: Props) {
+/** History row for a grouped list: score ring, text preview, "3 hr ago · Text", chevron. */
+export function HistoryRow({ item, onPress, last }: Props) {
   const { t } = useTranslation();
-  const color = item.aiScore != null ? ZONE_COLORS[getScoreZone(item.aiScore)] : Colors.accent;
+
+  const leading =
+    item.aiScore != null ? (
+      <ScoreRing value={item.aiScore} size={40} strokeWidth={4} color={ZONE_COLORS[getScoreZone(item.aiScore)]}>
+        <AppText color={ZONE_COLORS[getScoreZone(item.aiScore)]} style={styles.score}>
+          {item.aiScore}
+        </AppText>
+      </ScoreRing>
+    ) : (
+      <View style={styles.iconCircle}>
+        <Icon name="text" size={18} color={Colors.accent} />
+      </View>
+    );
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <ListRow
+      leading={leading}
       onPress={onPress}
-      disabled={!onPress}
-      style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
-      <View style={[styles.bar, { backgroundColor: color }]} />
-
-      <View style={styles.body}>
-        <AppText numberOfLines={1} style={styles.title}>
-          {item.input}
-        </AppText>
-        <AppText variant="caption" color={Colors.textMuted}>
-          {formatTimeAgo(item.createdAt, t)} · {t(TOOL_LABELS[item.tool])}
-        </AppText>
-      </View>
-
-      {item.aiScore != null && (
-        <AppText variant="headline" color={color}>
-          {item.aiScore}%
-        </AppText>
-      )}
-    </Pressable>
+      last={last}
+      trailing={onPress ? <Icon name="chevronRight" size={14} color={Colors.textMuted} /> : undefined}>
+      <AppText numberOfLines={1} style={styles.title}>
+        {item.input.replace(/\s+/g, ' ')}
+      </AppText>
+      <AppText color={Colors.textSecondary} style={styles.meta}>
+        {formatTimeAgo(item.createdAt, t)} · {t(TOOL_LABELS[item.tool])}
+      </AppText>
+    </ListRow>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
+  score: { fontSize: 11, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  iconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.accentSoft,
     alignItems: 'center',
-    gap: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    paddingVertical: Spacing.md,
-    paddingRight: Spacing.lg,
-    paddingLeft: Spacing.md,
+    justifyContent: 'center',
   },
-  bar: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
-  body: { flex: 1, gap: 2 },
-  title: { fontWeight: '600' },
+  title: { fontSize: 16, fontWeight: '600' },
+  meta: { fontSize: 13 },
 });

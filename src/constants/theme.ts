@@ -2,8 +2,11 @@ import { DynamicColorIOS, type ColorValue } from 'react-native';
 
 // Two palettes with the same keys. Light is the primary one (blue and white, as in the reference).
 const light = {
-  background: '#EEF2F7',
+  background: '#F2F2F7', // iOS grouped background
+  groupedBackground: '#F2F2F7',
   surface: '#FFFFFF',
+  separator: '#E5E5EA',
+  track: '#E9ECF1', // empty part of rings and meters
   surfaceRaised: '#F1F4F8',
   border: '#DCE2EA',
   text: '#0F1B2D',
@@ -32,8 +35,11 @@ const light = {
 export type Palette = typeof light;
 
 const dark: Palette = {
-  background: '#0B0C0E',
-  surface: '#17181B',
+  background: '#000000',
+  groupedBackground: '#000000',
+  surface: '#1C1C1E',
+  separator: '#38383A',
+  track: '#2C2C2E',
   surfaceRaised: '#1F2024',
   border: '#26282D',
   text: '#FFFFFF',

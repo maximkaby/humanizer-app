@@ -6,6 +6,8 @@ import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 
 import { TabScreen } from '@/components/app-header';
 import { AppText } from '@/components/ui/app-text';
+import { CapsuleButton } from '@/components/ui/capsule-button';
+import { GroupedList, SectionHeader } from '@/components/ui/grouped-list';
 import { Colors, Spacing } from '@/constants/theme';
 import { addHistoryItem } from '@/features/history/historySlice';
 import { HistoryRow } from '@/features/history/components/HistoryRow';
@@ -68,28 +70,35 @@ export default function DetectorScreen() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive">
-        <DetectorInputCard
-          value={text}
-          onChangeText={setText}
-          maxChars={MAX_CHARS}
-          loading={loading}
-          canDetect={canDetect}
-          onDetect={detect}
-          onPdf={soon}
-          onPaste={paste}
-        />
-
-        {error != null && <AppText color={Colors.red}>{t('common.error')}</AppText>}
+        <View style={styles.top}>
+          <DetectorInputCard value={text} onChangeText={setText} maxChars={MAX_CHARS} onPdf={soon} onPaste={paste} />
+          <CapsuleButton
+            title={t('tools.detector.action')}
+            icon="sparkles"
+            onPress={detect}
+            disabled={!canDetect}
+            loading={loading}
+          />
+          {error != null && <AppText color={Colors.red}>{t('common.error')}</AppText>}
+        </View>
 
         {recent.length > 0 && (
-          <View style={styles.recent}>
-            <AppText variant="caption" color={Colors.textMuted} style={styles.sectionTitle}>
-              {t('tools.detector.recentScans')}
-            </AppText>
-            {recent.map((item) => (
-              <HistoryRow key={item.id} item={item} onPress={() => router.push(`/report/${item.id}`)} />
-            ))}
-          </View>
+          <>
+            <SectionHeader
+              title={t('tools.detector.recentScans')}
+              action={{ label: t('common.seeAll'), onPress: () => router.push('/history') }}
+            />
+            <GroupedList>
+              {recent.map((item, i) => (
+                <HistoryRow
+                  key={item.id}
+                  item={item}
+                  last={i === recent.length - 1}
+                  onPress={() => router.push(`/report/${item.id}`)}
+                />
+              ))}
+            </GroupedList>
+          </>
         )}
       </ScrollView>
     </TabScreen>
@@ -98,7 +107,6 @@ export default function DetectorScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.background },
-  content: { padding: Spacing.lg, gap: Spacing.xl },
-  recent: { gap: Spacing.sm },
-  sectionTitle: { paddingHorizontal: Spacing.xs },
+  content: { paddingTop: Spacing.sm, paddingBottom: Spacing.xxl },
+  top: { paddingHorizontal: Spacing.lg, gap: 14 },
 });

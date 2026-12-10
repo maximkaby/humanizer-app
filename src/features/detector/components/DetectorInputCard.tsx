@@ -1,8 +1,9 @@
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { Icon, type IconName } from '@/components/ui/icon';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { CapsuleButton } from '@/components/ui/capsule-button';
+import { Icon } from '@/components/ui/icon';
+import { Colors, Spacing } from '@/constants/theme';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatNumber } from '@/lib/format';
 
@@ -10,156 +11,72 @@ type Props = {
   value: string;
   onChangeText: (text: string) => void;
   maxChars: number;
-  loading: boolean;
-  canDetect: boolean;
-  onDetect: () => void;
   onPdf: () => void;
   onPaste: () => void;
 };
 
-/** Input card on the Text tab: header with counter, text field, Detect AI / PDF / Paste buttons. */
-export function DetectorInputCard({
-  value,
-  onChangeText,
-  maxChars,
-  loading,
-  canDetect,
-  onDetect,
-  onPdf,
-  onPaste,
-}: Props) {
+/** Input block on the Text tab: label, text field, counter with clear, PDF and Paste. */
+export function DetectorInputCard({ value, onChangeText, maxChars, onPdf, onPaste }: Props) {
   const { t } = useTranslation();
   const overLimit = value.length > maxChars;
 
   return (
     <View style={styles.card}>
-      <View style={styles.header}>
-        <AppText variant="headline">{t('tools.detector.inputTitle')}</AppText>
-        <View style={styles.counter}>
-          {value.length > 0 && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('common.clear')}
-              onPress={() => onChangeText('')}
-              hitSlop={8}>
-              <Icon name="close" size={14} color={Colors.textMuted} />
-            </Pressable>
-          )}
-          <AppText variant="caption" color={overLimit ? Colors.red : Colors.textMuted}>
-            {t('tools.detector.chars', {
-              count: formatNumber(value.length),
-              max: formatNumber(maxChars),
-            })}
-          </AppText>
-        </View>
-      </View>
+      <AppText color={Colors.textSecondary} style={styles.label}>
+        {t('tools.detector.inputTitle')}
+      </AppText>
 
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={t('tools.detector.placeholder')}
         placeholderTextColor={Colors.textMuted}
+        accessibilityLabel={t('tools.detector.inputTitle')}
         multiline
         textAlignVertical="top"
         style={styles.input}
       />
 
-      <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canDetect, busy: loading }}
-          disabled={!canDetect}
-          onPress={onDetect}
-          style={({ pressed }) => [
-            styles.primary,
-            !canDetect && styles.primaryDisabled,
-            pressed && { opacity: 0.85 },
-          ]}>
-          {loading ? (
-            <ActivityIndicator size="small" color={Colors.accentText} />
-          ) : (
-            <AppText variant="headline" color={canDetect ? Colors.accentText : Colors.textMuted}>
-              {t('tools.detector.action')}
-            </AppText>
+      <View style={styles.bottom}>
+        <View style={styles.counter}>
+          <AppText color={overLimit ? Colors.red : Colors.textSecondary} style={styles.count}>
+            {t('tools.detector.chars', {
+              count: formatNumber(value.length),
+              max: formatNumber(maxChars),
+            })}
+          </AppText>
+          {value.length > 0 && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.clear')}
+              onPress={() => onChangeText('')}
+              hitSlop={10}>
+              <Icon name="close" size={14} color={Colors.textMuted} />
+            </Pressable>
           )}
-        </Pressable>
-        <SecondaryButton icon="pdf" label={t('tools.detector.pdf')} onPress={onPdf} />
-        <SecondaryButton icon="paste" label={t('common.paste')} onPress={onPaste} accent />
+        </View>
+        <View style={styles.actions}>
+          <CapsuleButton variant="secondary" icon="pdf" title={t('tools.detector.pdf')} onPress={onPdf} />
+          <CapsuleButton variant="secondary" icon="paste" title={t('common.paste')} onPress={onPaste} />
+        </View>
       </View>
     </View>
-  );
-}
-
-function SecondaryButton({
-  icon,
-  label,
-  onPress,
-  accent,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-  accent?: boolean;
-}) {
-  const color = accent ? Colors.accentText : Colors.textSecondary;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.secondary,
-        accent && styles.secondaryAccent,
-        pressed && { opacity: 0.7 },
-      ]}>
-      <Icon name={icon} size={14} color={color} />
-      <AppText variant="body" color={color} style={styles.secondaryLabel}>
-        {label}
-      </AppText>
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    padding: Spacing.lg,
+    borderRadius: 26,
+    paddingTop: 18,
+    paddingHorizontal: 18,
+    paddingBottom: 14,
     gap: Spacing.md,
   },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  label: { fontSize: 13, fontWeight: '600' },
+  input: { height: 190, padding: 0, color: Colors.text, fontSize: 17, lineHeight: 24 },
+  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   counter: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  input: {
-    height: 220,
-    borderRadius: Radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
-    backgroundColor: Colors.background,
-    color: Colors.text,
-    fontSize: 15,
-    lineHeight: 21,
-    padding: Spacing.md,
-  },
-  actions: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: Spacing.sm },
-  primary: {
-    minWidth: 112,
-    height: 40,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryDisabled: { backgroundColor: Colors.surfaceRaised },
-  secondary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.xs,
-    height: 40,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.surfaceRaised,
-  },
-  secondaryAccent: { backgroundColor: Colors.accent },
-  secondaryLabel: { fontWeight: '600' },
+  count: { fontSize: 13, fontVariant: ['tabular-nums'] },
+  actions: { flexDirection: 'row', gap: Spacing.sm },
 });

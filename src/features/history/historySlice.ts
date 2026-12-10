@@ -1,6 +1,9 @@
 import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit';
 
+import type { DetailedScoreValues } from '@/features/detector/detailedScores';
 import type { DetectionResult } from '@/lib/ai';
+
+import { MOCK_HISTORY } from './mockHistory';
 
 export type HistoryTool = 'detector' | 'humanizer' | 'paraphraser';
 
@@ -13,12 +16,15 @@ export type HistoryItem = {
   aiScore?: number;
   /** Detector only: full result, so the report can be reopened */
   detection?: DetectionResult;
+  /** Detector only: Detailed Scores, if already computed */
+  detailedScores?: DetailedScoreValues;
   createdAt: number;
 };
 
 type HistoryState = { items: HistoryItem[] };
 
-const initialState: HistoryState = { items: [] };
+// Dev builds start with sample scans so the report screen can be checked right away.
+const initialState: HistoryState = { items: __DEV__ ? MOCK_HISTORY : [] };
 
 const historySlice = createSlice({
   name: 'history',
@@ -33,6 +39,11 @@ const historySlice = createSlice({
         payload: { ...item, id: item.id ?? nanoid(), createdAt: Date.now() },
       }),
     },
+    /** Saves the In-Depth Analysis that arrives after the detection itself. */
+    setDetectionAnalysis: (state, action: PayloadAction<{ id: string; analysis: string }>) => {
+      const item = state.items.find((i) => i.id === action.payload.id);
+      if (item?.detection) item.detection.analysis = action.payload.analysis;
+    },
     removeHistoryItem: (state, action: PayloadAction<string>) => {
       state.items = state.items.filter((i) => i.id !== action.payload);
     },
@@ -42,5 +53,5 @@ const historySlice = createSlice({
   },
 });
 
-export const { addHistoryItem, removeHistoryItem, clearHistory } = historySlice.actions;
+export const { addHistoryItem, setDetectionAnalysis, removeHistoryItem, clearHistory } = historySlice.actions;
 export default historySlice.reducer;

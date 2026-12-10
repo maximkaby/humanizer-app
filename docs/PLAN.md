@@ -57,6 +57,24 @@
 - [ ] Типы `sentences` и `h`. В документации указано `string`, а описано как массив.
 - [ ] Реальные пути и форматы grammar, paraphrase и email generator.
 - [ ] Коллекция запросов (curl или Postman) на все эндпоинты, включая ошибки 402, 413 и 429.
+- [ ] **Есть ли процент по каждому предложению.** В приложении ZeroGPT он есть («Likely AI (99%)»), в документации API — только метка (`h`). Если публичный API его не даёт, поле `score` у предложения не заполняем: экран тогда показывает только метку.
+
+### Как ответ ZeroGPT ложится на `DetectionResult`
+Формат в приложении — `src/lib/ai/types.ts`, мок — `src/lib/ai/mock.ts`. Сервер отдаёт `/v1/detect` в snake_case, `httpAiClient` переводит в camelCase.
+
+| Поле `DetectionResult` | Откуда |
+|---|---|
+| `aiScore` | `fakePercentage` из ZeroGPT, округлить до целого |
+| `verdict` | считаем по `aiScore`: < 30 `human`, 30–70 `mixed`, ≥ 70 `ai` (`src/lib/ai/verdict.ts`) |
+| `aiWords`, `totalWords` | из ответа ZeroGPT, если есть; иначе считаем по словам на сервере |
+| `sentences[].text`, `.label` | `sentences` + `h` (предложения из `h` → `ai`, остальные → `human`) |
+| `sentences[].score` | только если API его отдаёт (см. выше), не выдумываем |
+| `checkedAt` | время на сервере, ISO 8601 |
+| `analysis` | **не** из `/v1/detect`: отдельный `ai.analyze()` → `/v1/analysis` (LLM). Экран отчёта вызывает его сам, если анализа ещё нет, и сохраняет в историю (`setDetectionAnalysis`) |
+
+Не из API вообще:
+- **Detailed Scores** — локальный анализатор (2.2, HUM-8), функция `getDetailedScores` в `src/features/detector/detailedScores.ts`. Сейчас это заглушка от общей оценки. Готовые значения можно хранить в `HistoryItem.detailedScores`.
+- **Моки** для разработки: `src/features/history/mockHistory.ts`. Первая проверка скопирована со скриншотов отчёта ZeroGPT (09.12.2026), в ней есть проценты у предложений — это может не совпасть с реальным API.
 
 ---
 
@@ -70,7 +88,7 @@
 | **Вердикт** | Зоны: < 30% — человек, 30–70% — «есть признаки ИИ» (неуверенность модели, а не смесь), > 70% — ИИ | Считаем из оценки |
 | **Detailed Scores** | Writing Style, Vocabulary Patterns, Sentence Structure, Burstiness Index, Perplexity | **Считаем сами**, ZeroGPT их не отдаёт (см. 2.2) |
 | **Sentence Breakdown** | Список предложений с меткой «Likely AI» / «Likely Human» | `sentences` + `h` из ZeroGPT. Процента по каждому предложению API не даёт: показываем метку, процент не выдумываем |
-| **Подсветка в тексте** | ИИ-предложения выделены фоном | То же (уже есть в `DetectionSummary.tsx`) |
+| **Подсветка в тексте** | ИИ-предложения выделены фоном | То же |
 | **In-Depth Analysis** | 1 абзац: почему текст похож или не похож на ИИ | `POST /v1/analysis`, дешёвая LLM, доли цента |
 | **Share / Download / Delete** | Поделиться, сохранить PDF, удалить из истории | Share: системное меню «Поделиться». Download: PDF генерируем на устройстве. Delete: убираем из `historySlice` |
 
