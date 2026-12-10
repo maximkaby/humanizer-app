@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 
 /**
- * Запускает асинхронный запрос и хранит его состояние (загрузка / результат / ошибка).
- * Локальное состояние экрана — в Redux его класть незачем.
+ * Runs an async request and keeps its state (loading / result / error).
+ * Local screen state, so there is no reason to put it in Redux.
  */
 export function useAsyncAction<TArgs extends unknown[], TResult>(
   fn: (...args: TArgs) => Promise<TResult>,
@@ -19,7 +19,7 @@ export function useAsyncAction<TArgs extends unknown[], TResult>(
       setError(null);
       try {
         const result = await fn(...args);
-        // Игнорируем ответ, если за это время запустили новый запрос
+        // Ignore the response if a newer request was started meanwhile
         if (id === requestId.current) setData(result);
         return result;
       } catch (e) {

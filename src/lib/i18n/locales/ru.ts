@@ -1,7 +1,7 @@
-// Русский — основной язык. Его структура задаёт тип для остальных локалей.
+// Russian is the reference locale: its shape defines the type for the other locales.
 const ru = {
   app: {
-    // Временное название, пока нет своего бренда (HUM-2)
+    // Temporary name until we have our own brand (HUM-2)
     name: 'Humanizer',
   },
   common: {

@@ -5,9 +5,9 @@ import { Palettes, type Palette } from '@/constants/theme';
 import { useAppSelector } from '@/store/hooks';
 
 /**
- * Применяет выбранную в настройках тему ко всему приложению.
- * Appearance.setColorScheme переключает DynamicColorIOS-цвета, статус-бар и системные элементы.
- * Вызывать один раз в корневом layout.
+ * Applies the theme chosen in settings to the whole app.
+ * Appearance.setColorScheme switches DynamicColorIOS colors, the status bar and system UI.
+ * Call once in the root layout.
  */
 export function useApplyTheme() {
   const preference = useAppSelector((s) => s.settings.theme);
@@ -16,7 +16,7 @@ export function useApplyTheme() {
   }, [preference]);
 }
 
-/** Текущая схема и палитра обычными строками — для мест, где DynamicColorIOS не подходит. */
+/** Current scheme and palette as plain strings, for places where DynamicColorIOS doesn't fit. */
 export function useTheme(): { scheme: 'light' | 'dark'; palette: Palette } {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   return { scheme, palette: Palettes[scheme] };

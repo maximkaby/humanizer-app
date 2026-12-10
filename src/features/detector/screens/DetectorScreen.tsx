@@ -20,7 +20,7 @@ import { DetectorInputCard } from '../components/DetectorInputCard';
 const MAX_CHARS = 10_000;
 const RECENT_LIMIT = 5;
 
-/** Вкладка Text: ввод текста, проверка и последние проверки. */
+/** Text tab: text input, detection and recent scans. */
 export default function DetectorScreen() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();

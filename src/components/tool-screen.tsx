@@ -17,7 +17,7 @@ type Props = {
   };
 };
 
-/** Общий каркас экранов-инструментов: прокручиваемая форма + кнопка, прижатая к низу. */
+/** Shared tool screen layout: scrollable form plus a button pinned to the bottom. */
 export function ToolScreen({ children, action }: Props) {
   const insets = useSafeAreaInsets();
 

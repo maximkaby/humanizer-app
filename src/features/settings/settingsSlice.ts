@@ -2,13 +2,13 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type { AppLocale } from '@/lib/i18n';
 
-/** 'system' — как в настройках iPhone */
+/** 'system' follows the iPhone setting */
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 type SettingsState = {
-  /** null — следовать языку устройства */
+  /** null follows the device language */
   locale: AppLocale | null;
-  /** По умолчанию светлая — основная тема приложения */
+  /** Light by default: the app's primary theme */
   theme: ThemePreference;
 };
 

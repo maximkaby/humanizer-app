@@ -3,8 +3,8 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { Colors } from '@/constants/theme';
 import { useTranslation } from '@/hooks/use-translation';
 
-// Системный таб-бар: на iOS 26 — Liquid Glass, на iOS 16–18 — обычная панель с размытием.
-// Шапка (название, история, настройки) — внутри каждой вкладки, см. TabScreen.
+// System tab bar: Liquid Glass on iOS 26, a regular blurred bar on iOS 16–18.
+// The header (title, history, settings) lives inside each tab, see TabScreen.
 export default function TabsLayout() {
   const { t } = useTranslation();
 

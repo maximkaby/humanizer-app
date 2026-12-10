@@ -17,7 +17,7 @@ const TOOL_LABELS: Record<HistoryTool, TranslationKey> = {
 
 type Props = { item: HistoryItem; onPress?: () => void };
 
-/** Строка истории: цветная полоска по оценке, начало текста, «3 ч назад · Текст», процент. */
+/** History row: score-colored bar, text preview, "3 hr ago · Text", percentage. */
 export function HistoryRow({ item, onPress }: Props) {
   const { t } = useTranslation();
   const color = item.aiScore != null ? ZONE_COLORS[getScoreZone(item.aiScore)] : Colors.accent;

@@ -3,7 +3,7 @@ import type { ColorValue } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 
-// Один словарь иконок на всё приложение: iOS — SF Symbols, Android/web — Material Symbols.
+// One icon map for the whole app: SF Symbols on iOS, Material Symbols on Android/web.
 const ICONS = {
   text: { ios: 'doc.text', android: 'description' },
   visual: { ios: 'photo', android: 'image' },

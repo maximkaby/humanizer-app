@@ -7,7 +7,7 @@ import type { DetectionResult } from '@/lib/ai';
 
 import { ZONE_COLORS, ZONE_SOFT_COLORS, ZONE_VERDICTS, getScoreZone } from '../score';
 
-// Упрощённый результат. Полноценный экран Analysis Report — HUM-7.
+// Simplified result. The full Analysis Report screen is HUM-7.
 export function DetectionSummary({ result }: { result: DetectionResult }) {
   const { t } = useTranslation();
   const zone = getScoreZone(result.aiScore);

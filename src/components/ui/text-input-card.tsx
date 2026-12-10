@@ -20,7 +20,7 @@ type Props = {
   editable?: boolean;
 };
 
-/** Большое поле ввода с кнопками «микрофон / скан / загрузить / вставить» и счётчиком слов. */
+/** Large text input with mic / scan / upload / paste buttons and a word counter. */
 export function TextInputCard({ value, onChangeText, placeholder, maxWords, editable = true }: Props) {
   const { t } = useTranslation();
   const words = countWords(value);

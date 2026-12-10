@@ -8,7 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 
 type Props = { icon: IconName; title: string; description: string };
 
-/** Временная вкладка: показывает, что будет здесь, пока экран не готов. */
+/** Temporary tab: shows what will be here until the screen is ready. */
 export function ComingSoonTab({ icon, title, description }: Props) {
   const { t } = useTranslation();
 

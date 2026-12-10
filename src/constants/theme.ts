@@ -1,6 +1,6 @@
 import { DynamicColorIOS, type ColorValue } from 'react-native';
 
-// Две палитры с одинаковыми ключами. Светлая — основная (сине-белая, как в референсе).
+// Two palettes with the same keys. Light is the primary one (blue and white, as in the reference).
 const light = {
   background: '#EEF2F7',
   surface: '#FFFFFF',
@@ -10,8 +10,8 @@ const light = {
   textSecondary: '#5A6577',
   textMuted: '#97A1B1',
 
-  accent: '#2B6CB0', // основной синий (кнопки, активная вкладка)
-  accentText: '#FFFFFF', // текст на синей кнопке
+  accent: '#2B6CB0', // primary blue (buttons, active tab)
+  accentText: '#FFFFFF', // text on the blue button
   accentSoft: 'rgba(43, 108, 176, 0.12)',
 
   pro: '#6D4AE0',
@@ -62,10 +62,10 @@ const dark: Palette = {
 export const Palettes = { light, dark } as const;
 
 /**
- * Цвета для стилей. Приложение только для iOS, поэтому каждый цвет — DynamicColorIOS:
- * система сама берёт светлый или тёмный вариант по текущей теме (её задаёт
- * Appearance.setColorScheme в useApplyTheme). Перерисовывать экраны вручную не нужно.
- * Если нужна обычная строка (тема навигации и т.п.) — бери Palettes[scheme].
+ * Colors for styles. The app is iOS-only, so every color is a DynamicColorIOS:
+ * the system picks the light or dark value for the current scheme (set by
+ * Appearance.setColorScheme in useApplyTheme). No manual re-render is needed.
+ * When a plain string is required (navigation theme, etc.), use Palettes[scheme].
  */
 export const Colors = Object.fromEntries(
   (Object.keys(light) as (keyof Palette)[]).map((key) => [

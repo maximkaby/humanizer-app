@@ -14,7 +14,7 @@ export default function RootLayout() {
   );
 }
 
-// Отдельный компонент, потому что тема и язык читаются из Redux — нужен Provider выше
+// Separate component: theme and locale are read from Redux, so the Provider must be above
 function ThemedRoot() {
   useApplyTheme();
   const { t } = useTranslation();
