@@ -26,31 +26,31 @@ ZeroGPT's own error messages are logged, never sent to the client.
 | `ZEROGPT_BASE_URL` | `https://api.zerogpt.com` | |
 | `MAX_TEXT_CHARS` | `10000` | longer text gets 413 |
 | `CORS_ORIGIN` | off | only for a web client |
+| `SPAM_DOMAINS` | empty | comma-separated hosts dropped from plagiarism sources (subdomains too) |
 | `TRUST_PROXY` | `false` | behind Caddy: the proxy's address or range (`loopback`, `172.17.0.0/16`), so the rate limit counts each client, not the proxy. Not a hop count |
 
 Locally: copy `.env.example` to `.env` and put the key there (gitignored).
 
 ## Layout
 
-Standard Nest modules, on the Fastify adapter:
-
 ```
 src/main.ts                 start the server
-src/app.ts                  createApp(): Nest on Fastify + multipart + CORS (e2e tests use it too)
-src/app.module.ts           ConfigModule, ThrottlerModule (60/min/IP), AiModule, global filter and guard
-src/ai/                     AiProvider (abstract class = DI token) and AiModule, which binds it to ZeroGPT
-src/zerogpt/                ZeroGptModule: ZeroGptClient (fetch, ApiKey, timeouts), ZeroGptService
-                            (implements AiProvider), mappers/ (pure ZeroGPT -> contract functions)
-src/v1/                     V1Module: one controller per route group
-src/health/                 HealthModule
-src/common/                 ApiError (HttpException), exception filter, zod body pipe, text helpers
+src/app.ts                  createApp(): Nest on Fastify, /v1 prefix, multipart, CORS (e2e tests reuse configureApp)
+src/app.module.ts           ConfigModule, ThrottlerModule (60/min/IP), global error filter and guard
+src/ai/                     AiModule, the one feature module:
+  ai.controller.ts            all /v1/* routes
+  ai.service.ts               calls ZeroGPT and builds the contract's results
+  zerogpt.client.ts           fetch with ApiKey, timeouts, errors -> 502
+  zerogpt.constants.ts        paths, timeouts, writing level -> ZeroGPT values
+  zerogpt.types.ts            shapes of ZeroGPT's answers
+src/health/                 HealthModule (GET /health, outside /v1)
+src/common/                 ApiError (HttpException), exception filter, zod body pipe, text and HTML helpers
 src/config/app-config.ts    env schema (zod), loaded into ConfigModule
 ```
 
-Tests: unit specs next to the code (`*.spec.ts`), route tests in `test/*.e2e-spec.ts`.
-Build (tsup) and tests (vitest) compile with SWC, so Nest gets decorator metadata and injects by type.
-
-To add a vendor: implement `AiProvider` in its own module and bind it in `AiModule`.
+Tests never call ZeroGPT: `ai.service.spec.ts` replaces `ZeroGptClient` with recorded answers from
+`test/fixtures/zerogpt/`, and `test/*.e2e-spec.ts` replace `AiService` (`test/create-test-app.ts`).
+Build (tsup) and tests (vitest) compile with SWC, so Nest injects by type.
 
 ## Develop
 

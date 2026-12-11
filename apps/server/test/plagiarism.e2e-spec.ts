@@ -1,21 +1,21 @@
+import type { PlagiarismResult } from '@humanizer/contract';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AiProvider } from '../src/ai/ai-provider';
-import { createApp } from '../src/app';
-import { loadConfig } from '../src/config/app-config';
-import { mapPlagiarism, type ZeroGptPlagiarismData } from '../src/zerogpt/mappers/plagiarism.mapper';
-import fixture from './fixtures/zerogpt/plagiarism.handmade.json';
+import { createTestApp } from './create-test-app';
 
-const data = fixture.data as unknown as ZeroGptPlagiarismData;
-const text =
-  'Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal. ' +
-  'Now we are engaged in a great civil war. We are met on a great battle-field of that war.';
-const now = new Date('2026-12-11T10:00:00Z');
+const result: PlagiarismResult = {
+  score: 0,
+  totalWords: 21,
+  matchedWords: 0,
+  matches: [],
+  sources: [],
+  checkedAt: '2026-12-11T10:00:00.000Z',
+};
 
 describe('POST /v1/plagiarism', () => {
   const setup = async () => {
-    const checkPlagiarism = vi.fn(async () => mapPlagiarism(data, text, now, []));
-    const app = await createApp({ config: loadConfig({ ZEROGPT_API_KEY: 'k' }), provider: { checkPlagiarism } as unknown as AiProvider });
+    const checkPlagiarism = vi.fn(async () => result);
+    const app = await createTestApp({ checkPlagiarism });
     return { app, checkPlagiarism };
   };
   const words = (count: number) => Array.from({ length: count }, (_, index) => `word${index}`).join(' ');

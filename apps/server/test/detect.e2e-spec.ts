@@ -1,21 +1,20 @@
 import type { DetectionResult } from '@humanizer/contract';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AiProvider } from '../src/ai/ai-provider';
-import { createApp } from '../src/app';
-import { loadConfig } from '../src/config/app-config';
-import { mapDetect, type ZeroGptDetectData } from '../src/zerogpt/mappers/detect.mapper';
-import fixture from './fixtures/zerogpt/detect.json';
-
-const data = fixture.body.data as ZeroGptDetectData;
-const now = new Date('2026-12-11T10:00:00Z');
+import { createTestApp, testConfig } from './create-test-app';
 
 describe('POST /v1/detect', () => {
-  const result: DetectionResult = mapDetect(data, data.input_text!, now);
+  const result: DetectionResult = {
+    aiScore: 79,
+    verdict: 'ai',
+    aiWords: 2,
+    totalWords: 2,
+    sentences: [{ text: 'Hello there.', label: 'ai' }],
+    checkedAt: '2026-12-11T10:00:00.000Z',
+  };
   const setup = async (maxCharacters = '10000') => {
     const detect = vi.fn(async () => result);
-    const provider = { detect } as unknown as AiProvider;
-    const app = await createApp({ config: loadConfig({ ZEROGPT_API_KEY: 'k', MAX_TEXT_CHARS: maxCharacters }), provider });
+    const app = await createTestApp({ detect }, testConfig({ MAX_TEXT_CHARS: maxCharacters }));
     return { app, detect };
   };
 

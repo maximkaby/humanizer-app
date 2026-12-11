@@ -46,7 +46,7 @@
   - `413` — слишком длинный текст;
   - `429` — превышен лимит запросов;
   - `500` — ошибка сервера.
-- Слой адаптеров: `providers/zerogpt.ts`. Он переименовывает поля (`content` → `string`, `readability` → `humanizerReadability`), разбирает обёртку `{ code, success, message, data }` и превращает `h` + `sentences` в метки предложений.
+- Перевод ответов: `AiService` в `apps/server/src/ai/ai.service.ts`. Он переименовывает поля (`content` → `string`, `readability` → `humanizerReadability`), разбирает обёртку `{ code, success, message, data }` и превращает `h` + `sentences` в метки предложений.
 - Модель хуманайзера сервер выбирает сам: английский → `v11sr`, остальные языки → `v2`.
 
 ### Лимиты и защита

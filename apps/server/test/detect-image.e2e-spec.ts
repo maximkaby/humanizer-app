@@ -1,13 +1,16 @@
+import type { ImageDetectionResult } from '@humanizer/contract';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AiProvider } from '../src/ai/ai-provider';
-import { createApp } from '../src/app';
-import { loadConfig } from '../src/config/app-config';
-import { mapImage, type ZeroGptImageData } from '../src/zerogpt/mappers/image.mapper';
-import fixture from './fixtures/zerogpt/image.json';
+import { createTestApp } from './create-test-app';
 
-const data = fixture.body.data as unknown as ZeroGptImageData;
-const now = new Date('2026-12-11T10:00:00Z');
+const result: ImageDetectionResult = {
+  aiScore: 97,
+  verdict: 'ai',
+  classifier: { aiGenerated: true, confidence: 97 },
+  hasCameraMetadata: false,
+  c2pa: 'absent',
+  checkedAt: '2026-12-11T10:00:00.000Z',
+};
 
 async function multipart(file?: { bytes: Uint8Array<ArrayBuffer>; type: string; name: string }) {
   const form = new FormData();
@@ -19,12 +22,12 @@ async function multipart(file?: { bytes: Uint8Array<ArrayBuffer>; type: string; 
 
 describe('POST /v1/detect-image', () => {
   const setup = async () => {
-    const detectImage = vi.fn(async () => mapImage(data, now));
-    const app = await createApp({ config: loadConfig({ ZEROGPT_API_KEY: 'k' }), provider: { detectImage } as unknown as AiProvider });
+    const detectImage = vi.fn(async () => result);
+    const app = await createTestApp({ detectImage });
     return { app, detectImage };
   };
 
-  it('passes the uploaded image to the provider', async () => {
+  it('passes the uploaded image to the service', async () => {
     const { app, detectImage } = await setup();
     const response = await app.inject({ method: 'POST', url: '/v1/detect-image', ...(await multipart({ bytes: new Uint8Array([1, 2, 3]), type: 'image/png', name: 'a.png' })) });
     expect(response.statusCode).toBe(200);

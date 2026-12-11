@@ -16,3 +16,21 @@ export const ZEROGPT_TIMEOUTS = {
   /** Copyscape behind ZeroGPT: 37 s with matches; upstream failures arrive after ~58 s. */
   plagiarism: 90_000,
 } as const;
+
+/** Undetectable's readability values, which ZeroGPT passes through. */
+export const READABILITY_TO_ZEROGPT = {
+  highSchool: 'High School',
+  college: 'University',
+  doctorate: 'Doctorate',
+  journalist: 'Journalist',
+  marketing: 'Marketing',
+} as const;
+
+/** ZeroGPT's paraphraser has tones, not levels; the closest tone for each level. */
+export const TONE_FOR_READABILITY = {
+  highSchool: 'Simple',
+  college: 'Standard',
+  doctorate: 'Academic',
+  journalist: 'Formal',
+  marketing: 'Creative',
+} as const;

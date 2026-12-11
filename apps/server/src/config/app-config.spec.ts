@@ -13,3 +13,16 @@ describe('loadConfig', () => {
     expect(config).toMatchObject({ port: 3000, maxTextCharacters: 10000, zerogptBaseUrl: 'https://api.zerogpt.com' });
   });
 });
+
+describe('SPAM_DOMAINS', () => {
+  it('reads a comma-separated list, trimmed and lower-cased', () => {
+    expect(loadConfig({ ZEROGPT_API_KEY: 'k', SPAM_DOMAINS: ' Copycat.test, ,essays.example ' }).spamDomains).toEqual([
+      'copycat.test',
+      'essays.example',
+    ]);
+  });
+
+  it('is empty by default', () => {
+    expect(config.spamDomains).toEqual([]);
+  });
+});

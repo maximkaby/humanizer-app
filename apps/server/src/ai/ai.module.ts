@@ -1,23 +1,12 @@
-import { type DynamicModule, Global, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 
-import { ZeroGptModule } from '../zerogpt/zerogpt.module';
-import { ZeroGptService } from '../zerogpt/zerogpt.service';
-import { AiProvider } from './ai-provider';
+import { AiController } from './ai.controller';
+import { AiService } from './ai.service';
+import { ZeroGptClient } from './zerogpt.client';
 
-/** Provides AiProvider app-wide: ZeroGPT by default, a stub in tests. */
-@Global()
-@Module({})
-export class AiModule {
-  static register(options: { provider?: AiProvider } = {}): DynamicModule {
-    return {
-      module: AiModule,
-      imports: options.provider ? [] : [ZeroGptModule],
-      providers: [
-        options.provider
-          ? { provide: AiProvider, useValue: options.provider }
-          : { provide: AiProvider, useExisting: ZeroGptService },
-      ],
-      exports: [AiProvider],
-    };
-  }
-}
+/** Detector, humanizer, paraphraser, plagiarism and image checks, all through ZeroGPT. */
+@Module({
+  controllers: [AiController],
+  providers: [AiService, ZeroGptClient],
+})
+export class AiModule {}

@@ -7,6 +7,7 @@ const envSchema = z.object({
   MAX_TEXT_CHARS: z.coerce.number().int().positive().default(10000),
   CORS_ORIGIN: z.string().min(1).optional(),
   TRUST_PROXY: z.string().default('false'),
+  SPAM_DOMAINS: z.string().default(''),
 });
 
 export type AppConfig = {
@@ -21,6 +22,8 @@ export type AppConfig = {
    * such as `loopback` or `172.17.0.0/16`. A hop count does not work in Fastify 5.12+.
    */
   trustProxy: boolean | string;
+  /** Plagiarism sources on these hosts (and their subdomains) are dropped. Comma-separated in env. */
+  spamDomains: string[];
 };
 
 /** Reads and checks the environment. Throws when something required is missing. */
@@ -33,5 +36,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     maxTextCharacters: parsed.MAX_TEXT_CHARS,
     corsOrigin: parsed.CORS_ORIGIN,
     trustProxy: parsed.TRUST_PROXY === 'true' ? true : parsed.TRUST_PROXY === 'false' ? false : parsed.TRUST_PROXY,
+    spamDomains: parsed.SPAM_DOMAINS.split(',').map((domain) => domain.trim().toLowerCase()).filter(Boolean),
   };
 }
