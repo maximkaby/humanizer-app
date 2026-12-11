@@ -21,9 +21,10 @@
 
 ### Инфраструктура
 - [ ] VPS со **статическим IP** (Hetzner или DigitalOcean, ~$5 в месяц). IP прописать в whitelist ZeroGPT.
-- [ ] Node + TypeScript, небольшой HTTP-сервер. Где лежит код (`server/` в этом репозитории или отдельный репозиторий), пока не решено.
+- [x] Node + TypeScript, Fastify. Код в этом репозитории, `apps/server` (монорепо на Turborepo, решено 11.12.2026). Общие типы — `packages/contract`.
 - [ ] Секреты только в переменных окружения: `ZEROGPT_API_KEY`, ключ LLM для «In-Depth Analysis».
-- [ ] HTTPS (Caddy или nginx + Let's Encrypt), логи, healthcheck.
+- [x] Healthcheck (`GET /health`), логи (pino, без текста пользователя), Dockerfile. Инструкция с Caddy для HTTPS — `apps/server/README.md`.
+- [ ] Поднять на VPS и включить HTTPS.
 
 ### Контракт `/v1/*`
 За основу взяты форматы Sapling, Undetectable и StealthGPT, свой формат не придумываем.
@@ -37,6 +38,7 @@
 | `POST /v1/email` | `{ points, tone, type, language }` | `{ text }` | ZeroGPT, email generator |
 | `POST /v1/analysis` | `{ text, score, sentences }` | `{ summary }` | LLM: один абзац «In-Depth Analysis» |
 
+- Ответы в camelCase, ровно в форме типов `@humanizer/contract` (решено 11.12.2026 вместо snake_case). Перефразирование у ZeroGPT берёт `tone`, а не уровень: highSchool → Simple, college → Standard, doctorate → Academic, journalist → Formal, marketing → Creative.
 - Ошибки отдаём как `{ error: { code, message } }`. Коды:
   - `400` — неверный запрос;
   - `401` — не авторизован;
@@ -48,9 +50,10 @@
 - Модель хуманайзера сервер выбирает сам: английский → `v11sr`, остальные языки → `v2`.
 
 ### Лимиты и защита
+- [x] Общий rate limit: 60 запросов в минуту с одного IP.
 - [ ] Rate limit по устройству или пользователю.
 - [ ] Без аккаунта: до 100 слов. Бесплатный аккаунт: дневная квота слов. Платный: месячная квота. (Точные цифры решим вместе с пейволлом.)
-- [ ] Максимальная длина текста на запрос.
+- [x] Максимальная длина текста на запрос: `MAX_TEXT_CHARS`, по умолчанию 10 000 символов (413).
 
 ### Что выяснили по живым ответам ZeroGPT (11.12.2026)
 Ответы сохранены в `apps/server/test/fixtures/zerogpt/`, скрипт записи — `apps/server/scripts/record-fixtures.ts`.
@@ -62,7 +65,7 @@
 - [ ] Коллекция запросов на ошибки 402, 413 и 429.
 
 ### Как ответ ZeroGPT ложится на `DetectionResult`
-Формат в приложении — `src/lib/ai/types.ts`, мок — `src/lib/ai/mock.ts`. Сервер отдаёт `/v1/detect` в snake_case, `httpAiClient` переводит в camelCase.
+Формат в приложении — `src/lib/ai/types.ts`, мок — `src/lib/ai/mock.ts`. Сервер отдаёт `/v1/detect` сразу в camelCase.
 
 | Поле `DetectionResult` | Откуда |
 |---|---|
@@ -154,8 +157,8 @@
 ---
 
 ## Часть 3. Подключение приложения к серверу
-- [ ] `src/lib/ai/http.ts`: реализация `AiClient` через `fetch` с базовым URL сервера из конфига.
-- [ ] `src/lib/ai/index.ts`: заменить `mockAiClient` на `httpAiClient`. Экраны не трогаем.
+- [x] `apps/mobile/src/lib/ai/http.ts`: реализация `AiClient` через `fetch`, адрес из `EXPO_PUBLIC_API_URL`.
+- [x] `apps/mobile/src/lib/ai/index.ts`: сервер, если задан `EXPO_PUBLIC_API_URL`, иначе мок. Анализ (In-Depth Analysis) пока на моке.
 - [ ] Обработка ошибок 402 (закончились слова → пейволл), 413 и 429 в UI.
 
 ## Часть 4. Качество
@@ -168,7 +171,7 @@
 ## Задачи на стороне владельца проекта
 - [ ] Регистрация в ZeroGPT, пополнение баланса API на $10–20, API-ключ.
 - [ ] VPS со статическим IP, прописать IP в whitelist ZeroGPT.
-- [ ] Решить, где лежит код сервера.
+- [x] Решить, где лежит код сервера: `apps/server` в этом репозитории.
 
 ## Позже (после теста рынка)
 - При объёме > ~116 тыс. слов в месяц сравнить с WriteHuman. Запросить у Undetectable тариф Business (оптовая цена, white-label).
