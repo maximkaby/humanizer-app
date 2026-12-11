@@ -38,8 +38,9 @@ Layout:
 - B. App stays at the root, `server/` added as a second pnpm workspace package. Cheaper, but the user wants the standard architecture.
 
 Server framework:
-- **Fastify** — chosen by the user. Mature, fast, built-in JSON schema validation and a plugin system for multipart, CORS and rate limiting.
-- Hono (my first proposal) and NestJS (too heavy for a five-route proxy) were not chosen.
+- **NestJS on the Fastify adapter** — chosen by the user on 2026-12-11, after the first version was built on plain Fastify: the whole backend (accounts, payments, database later) is to be built on Nest. The ZeroGPT client and mappers did not change; routes became controllers, the error handler a Nest exception filter, the rate limit `@nestjs/throttler`.
+- Plain **Fastify** — the first version. Mature, fast, built-in JSON schema validation and a plugin system for multipart, CORS and rate limiting.
+- Hono was not chosen.
 
 ## Design
 

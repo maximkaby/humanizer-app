@@ -8,7 +8,7 @@ pnpm workspaces + Turborepo.
 
 ```
 apps/mobile        Expo app (Expo Router, Redux Toolkit)
-apps/server        API server: Fastify proxy to ZeroGPT (see apps/server/README.md)
+apps/server        API server: NestJS (Fastify adapter), proxy to ZeroGPT (see apps/server/README.md)
 packages/contract  request and response types shared by the app and the server
 docs/              plan, design system, specs and implementation plans
 ```

@@ -21,7 +21,7 @@
 
 ### Инфраструктура
 - [ ] VPS со **статическим IP** (Hetzner или DigitalOcean, ~$5 в месяц). IP прописать в whitelist ZeroGPT.
-- [x] Node + TypeScript, Fastify. Код в этом репозитории, `apps/server` (монорепо на Turborepo, решено 11.12.2026). Общие типы — `packages/contract`.
+- [x] Node + TypeScript, NestJS на адаптере Fastify (решено 11.12.2026, сначала был чистый Fastify). Код в этом репозитории, `apps/server` (монорепо на Turborepo, решено 11.12.2026). Общие типы — `packages/contract`.
 - [ ] Секреты только в переменных окружения: `ZEROGPT_API_KEY`, ключ LLM для «In-Depth Analysis».
 - [x] Healthcheck (`GET /health`), логи (pino, без текста пользователя), Dockerfile. Инструкция с Caddy для HTTPS — `apps/server/README.md`.
 - [ ] Поднять на VPS и включить HTTPS.

@@ -1,57 +1,29 @@
-import cors from '@fastify/cors';
-import rateLimit from '@fastify/rate-limit';
-import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
+import 'reflect-metadata';
 
-import type { Config } from './config';
-import { ApiError, errorHandler } from './errors';
-import type { Provider } from './providers/types';
-import { healthRoutes } from './routes/health';
-import { analysisRoutes } from './routes/v1/analysis';
-import { detectRoutes } from './routes/v1/detect';
-import { detectImageRoutes } from './routes/v1/detect-image';
-import { plagiarismRoutes } from './routes/v1/plagiarism';
-import { rewriteRoutes } from './routes/v1/rewrite';
+import multipart from '@fastify/multipart';
+import { HttpAdapterHost, NestFactory } from '@nestjs/core';
+import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 
-export type AppDeps = {
-  config: Config;
-  /** A ready provider (tests) or a factory that gets the app's logger (index.ts). */
-  provider: Provider | ((log: FastifyBaseLogger) => Provider);
-  logger?: boolean;
-};
+import { AppModule, type AppOptions } from './app.module';
+import { ApiExceptionFilter } from './common/api-exception.filter';
+import { MAX_IMAGE_BYTES } from './v1/detect-image.controller';
 
-declare module 'fastify' {
-  interface FastifyInstance {
-    deps: { config: Config; provider: Provider };
-  }
-}
-
-/** The only way to create the server: index.ts and the tests both go through here. */
-export function buildApp(deps: AppDeps): FastifyInstance {
-  const app = Fastify({
-    trustProxy: deps.config.trustProxy,
-    logger: deps.logger
-      ? { redact: ['req.headers.authorization', 'req.headers.apikey', 'req.body'] }
-      : false,
+/** Builds a ready Nest app on Fastify; main.ts and the tests both go through here. */
+export async function createApp(options: AppOptions & { logger?: boolean }): Promise<NestFastifyApplication> {
+  const { config } = options;
+  const adapter = new FastifyAdapter({
+    trustProxy: config.trustProxy,
+    logger: options.logger ? { redact: ['req.headers.authorization', 'req.headers.apikey'] } : false,
   });
-  const provider = typeof deps.provider === 'function' ? deps.provider(app.log) : deps.provider;
-  app.decorate('deps', { config: deps.config, provider });
-  app.setErrorHandler(errorHandler);
-  app.setNotFoundHandler((_request, reply) => {
-    reply.status(404).send(new ApiError(404, 'not_found', 'Route not found.').toBody());
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule.forRoot(options), adapter, {
+    logger: options.logger ? undefined : false,
   });
 
-  app.register(cors, { origin: deps.config.corsOrigin ?? false });
-  app.register(rateLimit, {
-    max: 60,
-    timeWindow: '1 minute',
-    errorResponseBuilder: () => new ApiError(429, 'rate_limited', 'Too many requests. Try again in a minute.'),
-  });
+  await app.register(multipart, { limits: { fileSize: MAX_IMAGE_BYTES, files: 1 } });
+  app.enableCors({ origin: config.corsOrigin ?? false });
+  app.useGlobalFilters(new ApiExceptionFilter(app.get(HttpAdapterHost)));
 
-  app.register(healthRoutes);
-  app.register(analysisRoutes);
-  app.register(detectRoutes);
-  app.register(rewriteRoutes);
-  app.register(plagiarismRoutes);
-  app.register(detectImageRoutes);
+  await app.init();
+  await app.getHttpAdapter().getInstance().ready();
   return app;
 }
