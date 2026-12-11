@@ -1,0 +1,20 @@
+{
+  "request": {
+    "path": "/api/transform/paraphrase"
+  },
+  "status": 200,
+  "ms": 7918,
+  "body": {
+    "success": true,
+    "code": 200,
+    "message": "Text Transformed",
+    "data": {
+      "message": "In today’s swiftly changing digital environment, artificial intelligence has become a revolutionary force that transforms how organizations function. By utilizing advanced machine learning algorithms, companies can gain unparalleled insights and simplify intricate workflows. Moreover, it is crucial to recognize that responsible implementation demands a strong framework balancing innovation with ethical considerations. My grandmother continues storing her recipes on index cards inside a shoebox, and no one may handle them. Ultimately, adopting these technologies enables teams to overcome challenges and pursue new opportunities effortlessly.",
+      "message_html": "In today’s <span class=\"red\">swiftly</span> <span class=\"red\">changing</span> digital <span class=\"red\">environment,</span><span class=\"blue\"> artificial intelligence has </span><span class=\"red\">become</span> a <span class=\"red\">revolutionary</span> force that <span class=\"red\">transforms</span> how organizations <span class=\"red\">function</span>. By <span class=\"red\">utilizing</span> <span class=\"red\">advanced</span><span class=\"blue\"> machine learning algorithms, </span><span class=\"red\">companies</span> can <span class=\"red\">gain</span> <span class=\"red\">unparalleled</span> insights and <span class=\"red\">simplify</span> <span class=\"red\">intricate</span> workflows. <span class=\"red\">Moreover,</span> it is <span class=\"red\">crucial</span> to <span class=\"red\">recognize</span> that responsible <span class=\"red\">implementation</span> <span class=\"red\">demands</span> a <span class=\"red\">strong</span> framework <span class=\"red\">balancing</span><span class=\"blue\"> innovation with ethical considerations</span>. My grandmother <span class=\"red\">continues</span> <span class=\"red\">storing</span><span class=\"blue\"> her recipes on index cards </span><span class=\"red\">inside</span><span class=\"blue\"> a shoebox, and </span><span class=\"red\">no</span> <span class=\"red\">one</span> <span class=\"red\">may</span> <span class=\"red\">handle</span> them. Ultimately, <span class=\"red\">adopting</span> these technologies <span class=\"red\">enables</span> teams to <span class=\"red\">overcome</span> challenges and <span class=\"red\">pursue</span> new opportunities <span class=\"red\">effortlessly.</span>",
+      "lang": "",
+      "conversation_id": 0,
+      "sentence_corrections": null,
+      "code": 200
+    }
+  }
+}

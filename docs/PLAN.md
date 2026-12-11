@@ -52,12 +52,14 @@
 - [ ] Без аккаунта: до 100 слов. Бесплатный аккаунт: дневная квота слов. Платный: месячная квота. (Точные цифры решим вместе с пейволлом.)
 - [ ] Максимальная длина текста на запрос.
 
-### Что проверить после регистрации в ZeroGPT
-- [ ] Реальный формат ответа `/api/transform/humanize`: в документации у ответа 200 нет полей.
-- [ ] Типы `sentences` и `h`. В документации указано `string`, а описано как массив.
-- [ ] Реальные пути и форматы grammar, paraphrase и email generator.
-- [ ] Коллекция запросов (curl или Postman) на все эндпоинты, включая ошибки 402, 413 и 429.
-- [ ] **Есть ли процент по каждому предложению.** В приложении ZeroGPT он есть («Likely AI (99%)»), в документации API — только метка (`h`). Если публичный API его не даёт, поле `score` у предложения не заполняем: экран тогда показывает только метку.
+### Что выяснили по живым ответам ZeroGPT (11.12.2026)
+Ответы сохранены в `apps/server/test/fixtures/zerogpt/`, скрипт записи — `apps/server/scripts/record-fixtures.ts`.
+- [x] `/api/detect/detectText`: `sentences` приходит **пустым**, `h` — массив строк с ИИ-предложениями. Все предложения сервер получает сам, разбивая текст, и помечает те, что есть в `h`. Есть `fakePercentage` (78.7), `textWords`, `aiWords`, `feedback`. **Процента по предложению нет**, поле `score` не заполняем.
+- [x] `/api/transform/humanize` (`skipRealtime: 1`) отвечает синхронно за ~6 с: `data.output`, плюс `readability`, `model`, `strength`, `status: "done"`.
+- [x] Перефразирование: `/api/transform/paraphrase`, тело `{ string, skipRealtime: 1, tone }`, ответ в `data.message` (и `message_html` с подсветкой изменений). Уровней readability у него нет, только `tone`: Standard, Academic, Fluent, Formal, Simple, Creative, Engineer, Doctor, Lawyer, Teenager.
+- [x] `/api/image/aiImageDetect`: `metadata` — массив `[метка, пояснение]`, а не строка.
+- [ ] `/api/detect/textPlagiarism` 11.12 дважды вернул HTTP 200 с `success: false`: у ZeroGPT не ответил Copyscape (~58 с). В тексте ошибки ZeroGPT отдаёт свои логин и ключ Copyscape, поэтому сервер никогда не пересылает сообщения ZeroGPT клиенту. Записать успешный ответ повторно.
+- [ ] Коллекция запросов на ошибки 402, 413 и 429.
 
 ### Как ответ ZeroGPT ложится на `DetectionResult`
 Формат в приложении — `src/lib/ai/types.ts`, мок — `src/lib/ai/mock.ts`. Сервер отдаёт `/v1/detect` в snake_case, `httpAiClient` переводит в camelCase.

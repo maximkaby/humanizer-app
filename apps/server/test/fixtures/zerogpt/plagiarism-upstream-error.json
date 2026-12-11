@@ -1,0 +1,13 @@
+{
+  "request": {
+    "path": "/api/detect/textPlagiarism"
+  },
+  "status": 200,
+  "ms": 59472,
+  "body": {
+    "success": false,
+    "code": 502,
+    "data": null,
+    "message": "Upstream error: HTTPSConnectionPool(host='www.copyscape.com', port=443): Max retries exceeded with url: /api/?u=<redacted>&k=<redacted>&o=csearch&e=UTF-8&f=json&c=10&alltextmatched=1 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='www.copyscape.com', port=443): Read timed out. (read timeout=11.82)\"))"
+  }
+}

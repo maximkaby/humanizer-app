@@ -1,0 +1,33 @@
+{
+  "request": {
+    "path": "/api/detect/detectText"
+  },
+  "status": 200,
+  "ms": 1256,
+  "body": {
+    "success": true,
+    "code": 200,
+    "message": "Detection complete",
+    "data": {
+      "sentences": [],
+      "isHuman": 12.5,
+      "additional_feedback": "",
+      "h": [
+        "In today's rapidly evolving digital landscape, artificial intelligence has emerged as a transformative force that reshapes how organizations operate.",
+        "By leveraging cutting-edge machine learning algorithms, businesses can unlock unprecedented insights and streamline complex workflows.",
+        "Furthermore, it is important to note that responsible adoption requires a robust framework that balances innovation with ethical considerations.",
+        "Ultimately, embracing these technologies empowers teams to navigate challenges and seize new opportunities in a seamless manner."
+      ],
+      "hi": [],
+      "textWords": 89,
+      "aiWords": 70,
+      "fakePercentage": 78.7,
+      "specialIndexes": [],
+      "specialSentences": [],
+      "originalParagraph": "2026/12/11/cf6563b9-50dc-4be2-bcae-a9bcefea3057",
+      "feedback": "Most of Your Text is AI/GPT Generated",
+      "input_text": "In today's rapidly evolving digital landscape, artificial intelligence has emerged as a transformative force that reshapes how organizations operate. By leveraging cutting-edge machine learning algorithms, businesses can unlock unprecedented insights and streamline complex workflows. Furthermore, it is important to note that responsible adoption requires a robust framework that balances innovation with ethical considerations. My grandmother still keeps her recipes on index cards in a shoebox, and nobody is allowed to touch them. Ultimately, embracing these technologies empowers teams to navigate challenges and seize new opportunities in a seamless manner.",
+      "id": 64169806
+    }
+  }
+}

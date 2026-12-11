@@ -1,0 +1,33 @@
+{
+  "request": {
+    "path": "/api/transform/humanize"
+  },
+  "status": 200,
+  "ms": 5708,
+  "body": {
+    "success": true,
+    "code": 200,
+    "message": "Text humanized successfully.",
+    "data": {
+      "documentId": "f5f42112-ee69-411f-a113-baa06b239dfd",
+      "output": "In an ever changing digital world artificial intelligence is changing how companies do business. From using the latest machine learning technology to give unparalleled amounts of insight to streamlining processes, AI can aid businesses in many different ways. In order to successfully incorporate AI in their business models companies must create strong, robust systems that protect against potential dangers (responsible AI). I like to tell people that my grandmother still keeps all of her recipes written down on little cards that she puts in a shoe box – nobody is allowed to touch those! By incorporating AI in a meaningful way, companies can best tackle changes in their industry and take advantage of opportunities as they present themselves.",
+      "input": "In today's rapidly evolving digital landscape, artificial intelligence has emerged as a transformative force that reshapes how organizations operate. By leveraging cutting-edge machine learning algorithms, businesses can unlock unprecedented insights and streamline complex workflows. Furthermore, it is important to note that responsible adoption requires a robust framework that balances innovation with ethical considerations. My grandmother still keeps her recipes on index cards in a shoebox, and nobody is allowed to touch them. Ultimately, embracing these technologies empowers teams to navigate challenges and seize new opportunities in a seamless manner.",
+      "readability": "University",
+      "purpose": "General Writing",
+      "status": "done",
+      "createdDate": "2026-12-11T12:42:26.789000",
+      "model": "v11sr",
+      "strength": "Balanced",
+      "raw": {
+        "id": "f5f42112-ee69-411f-a113-baa06b239dfd",
+        "output": "In an ever changing digital world artificial intelligence is changing how companies do business. From using the latest machine learning technology to give unparalleled amounts of insight to streamlining processes, AI can aid businesses in many different ways. In order to successfully incorporate AI in their business models companies must create strong, robust systems that protect against potential dangers (responsible AI). I like to tell people that my grandmother still keeps all of her recipes written down on little cards that she puts in a shoe box – nobody is allowed to touch those! By incorporating AI in a meaningful way, companies can best tackle changes in their industry and take advantage of opportunities as they present themselves.",
+        "input": "In today's rapidly evolving digital landscape, artificial intelligence has emerged as a transformative force that reshapes how organizations operate. By leveraging cutting-edge machine learning algorithms, businesses can unlock unprecedented insights and streamline complex workflows. Furthermore, it is important to note that responsible adoption requires a robust framework that balances innovation with ethical considerations. My grandmother still keeps her recipes on index cards in a shoebox, and nobody is allowed to touch them. Ultimately, embracing these technologies empowers teams to navigate challenges and seize new opportunities in a seamless manner.",
+        "readability": "University",
+        "createdDate": "2026-12-11T12:42:26.789000",
+        "purpose": "General Writing",
+        "status": "done",
+        "model": "v11sr"
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "request": {
+    "path": "/api/image/aiImageDetect"
+  },
+  "status": 200,
+  "ms": 3887,
+  "body": {
+    "success": true,
+    "code": 200,
+    "message": "Image detection completed.",
+    "data": {
+      "id": "2f2c7c6f-e181-47ef-956f-fe09b790c9b7",
+      "status": "done",
+      "result": 97.119140625,
+      "result_details": {
+        "is_valid": true,
+        "detection_step": 3,
+        "final_result": "AI Generated",
+        "metadata": [
+          "No Information Detected",
+          "Could not find anything from ExifTool and Pillow metadata"
+        ],
+        "metadata_basic_source": null,
+        "ocr": [
+          "OCR did not detect AI",
+          0
+        ],
+        "synthid": [
+          "No SynthID detected",
+          0
+        ],
+        "ml_model": [
+          "AI Generated",
+          97.119140625
+        ],
+        "source_model": {
+          "label": "Seedream",
+          "confidence": 75.0552773475647
+        },
+        "c2pa": {
+          "issuer": null,
+          "status": "Absent"
+        },
+        "confidence": 97.119140625,
+        "final_label_confidence": 97.119140625,
+        "analysis_results": null,
+        "analysis_results_status": "pending",
+        "moderation": {
+          "stored": false,
+          "storage_reason": "retention_off"
+        },
+        "error_message": null,
+        "heatmap_url": "https://image-command-general--use2-az2--x-s3.s3express-use2-az2.us-east-2.amazonaws.com/uploads/heatmaps/heatmap_123b742d-c91a-4b93-aeb6-0773a49d4123_2f2c7c6f-e181-47ef-956f-fe09b790c9b7_image_69b1bf5709474b3da1e409be1b345006.jpg",
+        "heatmap_status": "ready",
+        "warnings": [
+          {
+            "type": "screen_recapture",
+            "label": "Normal",
+            "metrics": {
+              "is_screen": false
+            },
+            "confidence": 100
+          }
+        ]
+      },
+      "preview_url": null,
+      "file_url": "https://ai-image-detector-prod.nyc3.digitaloceanspaces.com/uploads/b0d093df-9b83-4396-bb5c-5be9d6997d6e_20261211-124504-16066c2e_image_69b1bf5709474b3da1e409be1b345006.png"
+    }
+  }
+}
