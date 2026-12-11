@@ -8,6 +8,7 @@ import type { Provider } from './providers/types';
 import { healthRoutes } from './routes/health';
 import { analysisRoutes } from './routes/v1/analysis';
 import { detectRoutes } from './routes/v1/detect';
+import { detectImageRoutes } from './routes/v1/detect-image';
 import { plagiarismRoutes } from './routes/v1/plagiarism';
 import { rewriteRoutes } from './routes/v1/rewrite';
 
@@ -50,5 +51,6 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.register(detectRoutes);
   app.register(rewriteRoutes);
   app.register(plagiarismRoutes);
+  app.register(detectImageRoutes);
   return app;
 }
