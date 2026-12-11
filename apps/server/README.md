@@ -44,7 +44,7 @@ src/ai/                     AiModule, the one feature module:
   zerogpt.constants.ts        paths, timeouts, writing level -> ZeroGPT values
   zerogpt.types.ts            shapes of ZeroGPT's answers
 src/health/                 HealthModule (GET /health, outside /v1)
-src/common/                 ApiError (HttpException), exception filter, zod body pipe, text and HTML helpers
+src/common/                 ApiError (HttpException), exception filter, zod body pipe, utils.ts (pure helpers)
 src/config/app-config.ts    env schema (zod), loaded into ConfigModule
 ```
 

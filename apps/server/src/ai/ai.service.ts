@@ -5,7 +5,6 @@ import {
   type PlagiarismResult,
   type PlagiarismSource,
   type RewriteInput,
-  type TextRange,
   type TextResult,
   verdictFromScore,
 } from '@humanizer/contract';
@@ -13,8 +12,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { ApiError } from '../common/api-error';
-import { decodeEntities } from '../common/html';
-import { countWords, splitSentences } from '../common/text';
+import { countWords, decodeEntities, findSentenceRanges, isUrlOnDomains, splitSentences, toNumber } from '../common/utils';
 import type { AppConfig } from '../config/app-config';
 import { ZeroGptClient } from './zerogpt.client';
 import { READABILITY_TO_ZEROGPT, TONE_FOR_READABILITY, ZEROGPT_PATHS, ZEROGPT_TIMEOUTS } from './zerogpt.constants';
@@ -29,8 +27,6 @@ import type {
 export type UploadedImage = { data: Buffer; filename: string; mimeType: string };
 
 const NO_CAMERA_METADATA = 'No Information Detected';
-
-const toNumber = (value: number | string | undefined) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 
 /** Calls ZeroGPT and answers in the app's contract (`@humanizer/contract`). */
 @Injectable()
@@ -136,7 +132,7 @@ export class AiService {
     );
 
     const sources: PlagiarismSource[] = (data.result ?? [])
-      .filter((source) => !this.isSpam(source.url))
+      .filter((source) => !isUrlOnDomains(source.url, this.spamDomains))
       .map((source) => ({
         title: decodeEntities(source.title?.trim() || source.url),
         url: source.url,
@@ -149,7 +145,7 @@ export class AiService {
       score: toNumber(data.allpercentmatched),
       totalWords: toNumber(data.querywords),
       matchedWords: toNumber(data.allwordsmatched),
-      matches: this.findSentences(data.globalsentences ?? [], text),
+      matches: findSentenceRanges(data.globalsentences ?? [], text),
       sources,
       checkedAt: new Date().toISOString(),
     };
@@ -187,36 +183,5 @@ export class AiService {
       throw new ApiError(502, 'provider_error', 'The checking service returned no text. Try again.');
     }
     return { text: value };
-  }
-
-  /** Subdomains of a spam domain count as spam; an unparsable URL is dropped too. */
-  private isSpam(url: string): boolean {
-    let host: string;
-    try {
-      host = new URL(url).hostname.toLowerCase();
-    } catch {
-      return true;
-    }
-    return this.spamDomains.some((domain) => host === domain || host.endsWith(`.${domain}`));
-  }
-
-  /**
-   * Finds each sentence in the text, ignoring whitespace differences and HTML entities.
-   * Returns sorted ranges with overlapping ones merged; sentences not found are skipped.
-   */
-  private findSentences(sentences: string[], text: string): TextRange[] {
-    return sentences
-      .map((sentence) => decodeEntities(sentence).trim().split(/\s+/).filter(Boolean))
-      .filter((words) => words.length > 0)
-      .map((words) => new RegExp(words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')).exec(text))
-      .filter((match): match is RegExpExecArray => match !== null)
-      .map((match): TextRange => ({ start: match.index, end: match.index + match[0].length }))
-      .sort((first, second) => first.start - second.start)
-      .reduce<TextRange[]>((merged, range) => {
-        const last = merged.at(-1);
-        return last && range.start <= last.end
-          ? [...merged.slice(0, -1), { start: last.start, end: Math.max(last.end, range.end) }]
-          : [...merged, range];
-      }, []);
   }
 }

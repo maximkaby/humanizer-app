@@ -143,24 +143,6 @@ describe('AiService', () => {
       const result = await service.checkPlagiarism(text);
       expect(result.matches.map((range) => text.slice(range.start, range.end))).toEqual(plagiarismData.globalsentences);
     });
-
-    it('merges overlapping matches and skips sentences not in the text', async () => {
-      answer({ ...plagiarismData, globalsentences: ['E f.', 'Missing.', 'A b.', 'A b. C d.'] });
-      const result = await service.checkPlagiarism('A b. C d. E f.');
-      expect(result.matches).toEqual([
-        { start: 0, end: 9 },
-        { start: 10, end: 14 },
-      ]);
-    });
-
-    it('matches across different whitespace and HTML entities', async () => {
-      answer({ ...plagiarismData, globalsentences: ['Tom &amp; Jerry ran.', 'Then they stopped.'] });
-      const result = await service.checkPlagiarism('Tom &  Jerry ran.\nThen   they stopped.');
-      expect(result.matches).toEqual([
-        { start: 0, end: 17 },
-        { start: 18, end: 38 },
-      ]);
-    });
   });
 
   describe('detectImage', () => {

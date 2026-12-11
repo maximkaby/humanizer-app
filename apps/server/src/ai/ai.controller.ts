@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { ApiError } from '../common/api-error';
 import { bodyPipe } from '../common/body.pipe';
 import { textSchema } from '../common/schemas';
-import { countWords } from '../common/text';
+import { countWords } from '../common/utils';
 import { AiService } from './ai.service';
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
