@@ -10,7 +10,7 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Monorepo
 
-pnpm workspaces + Turborepo. The Expo app lives in `apps/mobile`; later the API server goes in `apps/server` and shared types in `packages/*`. Install dependencies from the repo root only (`pnpm install`). There is no `metro.config.js`: Expo configures Metro for monorepos itself. `app.json` and `eas.json` live in `apps/mobile`, and Expo / EAS commands run from there.
+pnpm workspaces + Turborepo. The Expo app lives in `apps/mobile`, the API server in `apps/server` (see its README), and the request/response types shared by both in `packages/contract`. Install dependencies from the repo root only (`pnpm install`). There is no `metro.config.js`: Expo configures Metro for monorepos itself. `app.json` and `eas.json` live in `apps/mobile`, and Expo / EAS commands run from there.
 
 From the root: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` run the task in every package through Turborepo.
 
