@@ -66,18 +66,25 @@ export class AiService {
       .filter((range) => range.start >= 0)
       .sort((first, second) => first.start - second.start);
 
-    const sentences: DetectionSentence[] = [];
-    const pushHuman = (part: string) => {
-      for (const sentence of splitSentences(part)) sentences.push({ text: sentence, label: 'human' });
-    };
-    let cursor = 0;
-    for (const range of aiRanges) {
-      if (range.start < cursor) continue; // overlaps the previous match
-      pushHuman(text.slice(cursor, range.start));
-      sentences.push({ text: text.slice(range.start, range.end), label: 'ai' });
-      cursor = range.end;
-    }
-    pushHuman(text.slice(cursor));
+    const humanSentences = (part: string): DetectionSentence[] =>
+      splitSentences(part).map((sentence) => ({ text: sentence, label: 'human' }));
+
+    // Walk the AI ranges in order; the text between them becomes human sentences.
+    const walked = aiRanges.reduce(
+      (state, range) =>
+        range.start < state.cursor // overlaps the previous match
+          ? state
+          : {
+              sentences: [
+                ...state.sentences,
+                ...humanSentences(text.slice(state.cursor, range.start)),
+                { text: text.slice(range.start, range.end), label: 'ai' as const },
+              ],
+              cursor: range.end,
+            },
+      { sentences: [] as DetectionSentence[], cursor: 0 },
+    );
+    const sentences = [...walked.sentences, ...humanSentences(text.slice(walked.cursor))];
 
     const aiScore = Math.round(data.fakePercentage);
     const aiWords =
@@ -198,21 +205,18 @@ export class AiService {
    * Returns sorted ranges with overlapping ones merged; sentences not found are skipped.
    */
   private findSentences(sentences: string[], text: string): TextRange[] {
-    const ranges: TextRange[] = [];
-    for (const sentence of sentences) {
-      const words = decodeEntities(sentence).trim().split(/\s+/).filter(Boolean);
-      if (!words.length) continue;
-      const pattern = new RegExp(words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'));
-      const match = pattern.exec(text);
-      if (match) ranges.push({ start: match.index, end: match.index + match[0].length });
-    }
-    ranges.sort((first, second) => first.start - second.start);
-    const merged: TextRange[] = [];
-    for (const range of ranges) {
-      const last = merged[merged.length - 1];
-      if (last && range.start <= last.end) last.end = Math.max(last.end, range.end);
-      else merged.push({ ...range });
-    }
-    return merged;
+    return sentences
+      .map((sentence) => decodeEntities(sentence).trim().split(/\s+/).filter(Boolean))
+      .filter((words) => words.length > 0)
+      .map((words) => new RegExp(words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')).exec(text))
+      .filter((match): match is RegExpExecArray => match !== null)
+      .map((match): TextRange => ({ start: match.index, end: match.index + match[0].length }))
+      .sort((first, second) => first.start - second.start)
+      .reduce<TextRange[]>((merged, range) => {
+        const last = merged.at(-1);
+        return last && range.start <= last.end
+          ? [...merged.slice(0, -1), { start: last.start, end: Math.max(last.end, range.end) }]
+          : [...merged, range];
+      }, []);
   }
 }

@@ -31,7 +31,7 @@ describe('app', () => {
 describe('rate limit', () => {
   it('answers 429 with the error body after 60 requests a minute', async () => {
     const app = await createTestApp(unusedService);
-    for (let requestNumber = 0; requestNumber < 60; requestNumber++) await app.inject({ method: 'GET', url: '/health' });
+    await Promise.all(Array.from({ length: 60 }, () => app.inject({ method: 'GET', url: '/health' })));
     const response = await app.inject({ method: 'GET', url: '/health' });
     expect(response.statusCode).toBe(429);
     expect(response.json().error.code).toBe('rate_limited');
@@ -40,14 +40,18 @@ describe('rate limit', () => {
   it('counts each client separately behind a proxy when TRUST_PROXY is on', async () => {
     const app = await createTestApp(unusedService, testConfig({ TRUST_PROXY: 'true' }));
     const from = (ip: string) => ({ method: 'GET' as const, url: '/health', headers: { 'x-forwarded-for': ip } });
-    for (let requestNumber = 0; requestNumber < 60; requestNumber++) await app.inject(from('203.0.113.1'));
+    await Promise.all(Array.from({ length: 60 }, () => app.inject(from('203.0.113.1'))));
     expect((await app.inject(from('203.0.113.1'))).statusCode).toBe(429);
     expect((await app.inject(from('203.0.113.2'))).statusCode).toBe(200);
   });
 
   it('ignores X-Forwarded-For by default, so clients cannot dodge the limit', async () => {
     const app = await createTestApp(unusedService);
-    for (let requestNumber = 0; requestNumber < 60; requestNumber++) await app.inject({ method: 'GET', url: '/health', headers: { 'x-forwarded-for': `203.0.113.${requestNumber}` } });
+    await Promise.all(
+      Array.from({ length: 60 }, (_, requestNumber) =>
+        app.inject({ method: 'GET', url: '/health', headers: { 'x-forwarded-for': `203.0.113.${requestNumber}` } }),
+      ),
+    );
     const response = await app.inject({ method: 'GET', url: '/health', headers: { 'x-forwarded-for': '203.0.113.99' } });
     expect(response.statusCode).toBe(429);
   });

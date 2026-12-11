@@ -88,10 +88,9 @@ const jobs: Record<string, () => Promise<void>> = {
 };
 
 const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(jobs);
-for (const name of names) {
-  try {
-    await jobs[name]!();
-  } catch (error) {
-    console.error(name, 'failed:', (error as Error).message);
-  }
-}
+// One call at a time: they are paid, and the log stays in order.
+await names.reduce(
+  (previous, name) =>
+    previous.then(() => jobs[name]!().catch((error: Error) => console.error(name, 'failed:', error.message))),
+  Promise.resolve(),
+);
