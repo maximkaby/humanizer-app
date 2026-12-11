@@ -39,5 +39,12 @@ yarn-error.*
 example
 
 # generated native folders
-/ios
-/android
+apps/mobile/ios
+apps/mobile/android
+
+# Turborepo
+.turbo/
+
+# server
+apps/server/.env
+apps/server/dist/
