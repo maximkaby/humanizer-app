@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ApiError } from './errors';
+import { ApiError } from './api-error';
 
 /** User text: trimmed, not empty, at most `maxChars` characters. */
 export function textSchema(maxChars: number) {

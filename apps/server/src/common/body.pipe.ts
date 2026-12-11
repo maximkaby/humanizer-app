@@ -1,20 +1,22 @@
-import { Inject, Injectable, type PipeTransform, type Type } from '@nestjs/common';
+import { Injectable, type PipeTransform, type Type } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { z } from 'zod';
 
-import type { Config } from '../config';
-import { parseBody } from '../schemas';
-import { CONFIG } from '../tokens';
+import type { AppConfig } from '../config/app-config';
+import { parseBody } from './schemas';
 
 /**
- * A Nest pipe for a zod body schema that depends on config (e.g. the text limit).
- * Use as `@Body(BodyPipe)`. Mismatches become 400, ApiErrors from the schema pass through.
+ * A pipe for a zod body schema that depends on config (e.g. the text limit).
+ * Use as `@Body(SomeBodyPipe)`. Mismatches become 400; ApiErrors from the schema pass through.
  */
-export function bodyPipe<T extends z.ZodType>(makeSchema: (config: Config) => T): Type<PipeTransform<unknown, z.output<T>>> {
+export function bodyPipe<T extends z.ZodType>(
+  makeSchema: (config: ConfigService<AppConfig, true>) => T,
+): Type<PipeTransform<unknown, z.output<T>>> {
   @Injectable()
   class BodyPipe implements PipeTransform<unknown, z.output<T>> {
     private readonly schema: T;
 
-    constructor(@Inject(CONFIG) config: Config) {
+    constructor(config: ConfigService<AppConfig, true>) {
       this.schema = makeSchema(config);
     }
 

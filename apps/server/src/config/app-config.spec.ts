@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest';
+
+import { loadConfig } from './app-config';
+
+const config = loadConfig({ ZEROGPT_API_KEY: 'k' });
+
+describe('loadConfig', () => {
+  it('requires the ZeroGPT key', () => {
+    expect(() => loadConfig({})).toThrow();
+  });
+
+  it('fills defaults', () => {
+    expect(config).toMatchObject({ port: 3000, maxTextChars: 10000, zerogptBaseUrl: 'https://api.zerogpt.com' });
+  });
+});

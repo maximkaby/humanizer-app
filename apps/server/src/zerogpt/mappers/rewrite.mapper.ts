@@ -1,6 +1,6 @@
 import type { Readability, RewriteInput, TextResult } from '@humanizer/contract';
 
-import { ApiError } from '../../errors';
+import { ApiError } from '../../common/api-error';
 
 /** Undetectable's readability values, which ZeroGPT passes through. */
 export const READABILITY_TO_ZEROGPT: Record<Readability, string> = {

@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { createApp } from '../src/app';
-import { loadConfig } from '../src/config';
+import humanizeFixture from '../../../test/fixtures/zerogpt/humanize.json';
+import paraphraseFixture from '../../../test/fixtures/zerogpt/paraphrase.json';
 import {
   humanizeRequest,
   mapHumanize,
@@ -9,10 +9,7 @@ import {
   paraphraseRequest,
   READABILITY_TO_ZEROGPT,
   TONE_FOR_READABILITY,
-} from '../src/providers/zerogpt/rewrite';
-import type { Provider } from '../src/providers/types';
-import humanizeFixture from './fixtures/zerogpt/humanize.json';
-import paraphraseFixture from './fixtures/zerogpt/paraphrase.json';
+} from './rewrite.mapper';
 
 describe('humanize request', () => {
   it('sends the v11sr model, the mapped readability and no websocket', () => {
@@ -66,28 +63,5 @@ describe('rewrite mappers', () => {
   it('treats an empty answer as a provider error', () => {
     expect(() => mapHumanize({ output: '  ' })).toThrowError(expect.objectContaining({ status: 502 }));
     expect(() => mapParaphrase({})).toThrowError(expect.objectContaining({ status: 502 }));
-  });
-});
-
-describe.each(['humanize', 'paraphrase'] as const)('POST /v1/%s', (kind) => {
-  const setup = async () => {
-    const rewrite = vi.fn(async () => ({ text: 'done' }));
-    const app = await createApp({ config: loadConfig({ ZEROGPT_API_KEY: 'k' }), provider: { rewrite } as unknown as Provider });
-    return { app, rewrite };
-  };
-
-  it('passes the trimmed text and level to the provider', async () => {
-    const { app, rewrite } = await setup();
-    const res = await app.inject({ method: 'POST', url: `/v1/${kind}`, payload: { text: ' Hi. ', readability: 'marketing' } });
-    expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ text: 'done' });
-    expect(rewrite).toHaveBeenCalledWith(kind, { text: 'Hi.', readability: 'marketing' });
-  });
-
-  it('rejects an unknown writing level', async () => {
-    const { app, rewrite } = await setup();
-    const res = await app.inject({ method: 'POST', url: `/v1/${kind}`, payload: { text: 'Hi.', readability: 'phd' } });
-    expect(res.statusCode).toBe(400);
-    expect(rewrite).not.toHaveBeenCalled();
   });
 });

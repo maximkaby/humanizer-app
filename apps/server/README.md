@@ -32,23 +32,31 @@ Locally: copy `.env.example` to `.env` and put the key there (gitignored).
 
 ## Layout
 
+Standard Nest modules, on the Fastify adapter:
+
 ```
-src/main.ts            start the server
-src/app.ts             createApp(): Nest on Fastify, multipart, CORS, error filter (tests use it too)
-src/app.module.ts      controllers, rate limit (@nestjs/throttler), the AI provider
-src/v1/*.controller.ts one controller per route group
-src/common/            error filter ({ error: { code, message } }) and the zod body pipe
-src/providers/zerogpt/ ZeroGPT client and response mappers (framework-free)
+src/main.ts                 start the server
+src/app.ts                  createApp(): Nest on Fastify + multipart + CORS (e2e tests use it too)
+src/app.module.ts           ConfigModule, ThrottlerModule (60/min/IP), AiModule, global filter and guard
+src/ai/                     AiProvider (abstract class = DI token) and AiModule, which binds it to ZeroGPT
+src/zerogpt/                ZeroGptModule: ZeroGptClient (fetch, ApiKey, timeouts), ZeroGptService
+                            (implements AiProvider), mappers/ (pure ZeroGPT -> contract functions)
+src/v1/                     V1Module: one controller per route group
+src/health/                 HealthModule
+src/common/                 ApiError (HttpException), exception filter, zod body pipe, text helpers
+src/config/app-config.ts    env schema (zod), loaded into ConfigModule
 ```
 
-Dependencies are injected with explicit tokens (`@Inject(AI_PROVIDER)`): the build (tsup/esbuild) and
-the tests (vitest) don't emit decorator metadata.
+Tests: unit specs next to the code (`*.spec.ts`), route tests in `test/*.e2e-spec.ts`.
+Build (tsup) and tests (vitest) compile with SWC, so Nest gets decorator metadata and injects by type.
+
+To add a vendor: implement `AiProvider` in its own module and bind it in `AiModule`.
 
 ## Develop
 
 ```bash
 pnpm install                              # from the repo root
-pnpm --filter @humanizer/server dev       # http://localhost:3000, reloads on change
+pnpm --filter @humanizer/server dev       # http://localhost:3000, rebuilds and restarts on change
 pnpm --filter @humanizer/server test
 ```
 

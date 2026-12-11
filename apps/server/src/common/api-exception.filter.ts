@@ -1,7 +1,7 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger } from '@nestjs/common';
-import type { HttpAdapterHost } from '@nestjs/core';
+import { HttpAdapterHost } from '@nestjs/core';
 
-import { ApiError } from '../errors';
+import { ApiError } from './api-error';
 
 function byStatus(status: number, message: string): ApiError | undefined {
   if (status >= 500) return undefined;
@@ -15,23 +15,23 @@ function byStatus(status: number, message: string): ApiError | undefined {
 export function toApiError(exception: unknown): ApiError | undefined {
   if (exception instanceof ApiError) return exception;
   if (exception instanceof HttpException) return byStatus(exception.getStatus(), exception.message);
-  // Fastify errors (bad JSON, file too large…) carry a statusCode.
+  // Fastify errors (bad JSON, file too large…) are not HttpExceptions but carry a statusCode.
   const status = (exception as { statusCode?: unknown })?.statusCode;
   if (typeof status === 'number') return byStatus(status, (exception as Error).message);
   return undefined;
 }
 
+/** Registered as APP_FILTER in AppModule. */
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
-  private readonly logger = new Logger('Errors');
+  private readonly logger = new Logger(ApiExceptionFilter.name);
 
   constructor(private readonly adapterHost: HttpAdapterHost) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
-    const { httpAdapter } = this.adapterHost;
     const apiError = toApiError(exception);
     if (!apiError) this.logger.error(exception instanceof Error ? (exception.stack ?? exception.message) : exception);
     const error = apiError ?? new ApiError(500, 'internal', 'Something went wrong.');
-    httpAdapter.reply(host.switchToHttp().getResponse(), error.toBody(), error.status);
+    this.adapterHost.httpAdapter.reply(host.switchToHttp().getResponse(), error.toBody(), error.getStatus());
   }
 }

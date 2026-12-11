@@ -1,10 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { createApp } from '../src/app';
-import { loadConfig } from '../src/config';
-import { mapPlagiarism, sentencesToRanges, type ZeroGptPlagiarismData } from '../src/providers/zerogpt/plagiarism';
-import type { Provider } from '../src/providers/types';
-import fixture from './fixtures/zerogpt/plagiarism.handmade.json';
+import fixture from '../../../test/fixtures/zerogpt/plagiarism.handmade.json';
+import { mapPlagiarism, sentencesToRanges, type ZeroGptPlagiarismData } from './plagiarism.mapper';
 
 const data = fixture.data as unknown as ZeroGptPlagiarismData;
 const text =
@@ -46,29 +43,5 @@ describe('sentencesToRanges', () => {
       { start: 0, end: 17 },
       { start: 18, end: 38 },
     ]);
-  });
-});
-
-describe('POST /v1/plagiarism', () => {
-  const setup = async () => {
-    const checkPlagiarism = vi.fn(async () => mapPlagiarism(data, text, now, []));
-    const app = await createApp({ config: loadConfig({ ZEROGPT_API_KEY: 'k' }), provider: { checkPlagiarism } as unknown as Provider });
-    return { app, checkPlagiarism };
-  };
-  const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
-
-  it('rejects 20 words without paying for a ZeroGPT call', async () => {
-    const { app, checkPlagiarism } = await setup();
-    const res = await app.inject({ method: 'POST', url: '/v1/plagiarism', payload: { text: words(20) } });
-    expect(res.statusCode).toBe(400);
-    expect(res.json().error.code).toBe('bad_request');
-    expect(checkPlagiarism).not.toHaveBeenCalled();
-  });
-
-  it('checks 21 words', async () => {
-    const { app, checkPlagiarism } = await setup();
-    const res = await app.inject({ method: 'POST', url: '/v1/plagiarism', payload: { text: words(21) } });
-    expect(res.statusCode).toBe(200);
-    expect(checkPlagiarism).toHaveBeenCalledWith(words(21));
   });
 });

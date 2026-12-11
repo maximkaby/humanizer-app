@@ -1,6 +1,6 @@
 import type { PlagiarismResult, PlagiarismSource, TextRange } from '@humanizer/contract';
 
-import { decodeEntities } from './html';
+import { decodeEntities } from '../utils/html';
 
 type NumberLike = number | string;
 

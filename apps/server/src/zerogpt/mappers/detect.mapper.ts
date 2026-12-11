@@ -1,6 +1,6 @@
 import { verdictFromScore, type DetectionResult, type DetectionSentence } from '@humanizer/contract';
 
-import { countWords, splitSentences } from './text';
+import { countWords, splitSentences } from '../../common/text';
 
 /** `data` of `POST /api/detect/detectText`, as recorded on 2026-12-11. */
 export type ZeroGptDetectData = {

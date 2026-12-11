@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { loadConfig } from './config';
+import { loadConfig } from './config/app-config';
 
 const config = loadConfig(process.env);
 const app = await createApp({ config, logger: true });

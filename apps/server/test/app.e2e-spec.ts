@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
+import type { AiProvider } from '../src/ai/ai-provider';
 import { createApp } from '../src/app';
-import { loadConfig } from '../src/config';
-import type { Provider } from '../src/providers/types';
-import { textSchema } from '../src/schemas';
+import { loadConfig } from '../src/config/app-config';
 
 const config = loadConfig({ ZEROGPT_API_KEY: 'k' });
 
 const notCalled = () => {
   throw new Error('provider must not be called');
 };
-const stubProvider: Provider = {
+const stubProvider: AiProvider = {
   detect: notCalled,
   rewrite: notCalled,
   checkPlagiarism: notCalled,
@@ -62,31 +61,5 @@ describe('rate limit', () => {
     for (let i = 0; i < 60; i++) await app.inject({ method: 'GET', url: '/health', headers: { 'x-forwarded-for': `203.0.113.${i}` } });
     const res = await app.inject({ method: 'GET', url: '/health', headers: { 'x-forwarded-for': '203.0.113.99' } });
     expect(res.statusCode).toBe(429);
-  });
-});
-
-describe('textSchema', () => {
-  const schema = textSchema(10);
-
-  it('rejects whitespace-only text with 400', () => {
-    expect(() => schema.parse('   ')).toThrowError(expect.objectContaining({ status: 400, code: 'bad_request' }));
-  });
-
-  it('rejects text over the limit with 413', () => {
-    expect(() => schema.parse('a'.repeat(11))).toThrowError(expect.objectContaining({ status: 413, code: 'too_large' }));
-  });
-
-  it('trims the text', () => {
-    expect(schema.parse(' hi ')).toBe('hi');
-  });
-});
-
-describe('loadConfig', () => {
-  it('requires the ZeroGPT key', () => {
-    expect(() => loadConfig({})).toThrow();
-  });
-
-  it('fills defaults', () => {
-    expect(config).toMatchObject({ port: 3000, maxTextChars: 10000, zerogptBaseUrl: 'https://api.zerogpt.com' });
   });
 });

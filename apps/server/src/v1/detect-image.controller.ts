@@ -1,16 +1,15 @@
-import { Controller, HttpCode, Inject, Post, Req } from '@nestjs/common';
+import { Controller, HttpCode, Post, Req } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
 
-import { ApiError } from '../errors';
-import type { Provider } from '../providers/types';
-import { AI_PROVIDER } from '../tokens';
+import { ApiError } from '../common/api-error';
+import { AiProvider } from '../ai/ai-provider';
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic']);
 
 @Controller('v1')
 export class DetectImageController {
-  constructor(@Inject(AI_PROVIDER) private readonly provider: Provider) {}
+  constructor(private readonly ai: AiProvider) {}
 
   /** Multipart is parsed by @fastify/multipart, registered in createApp. */
   @Post('detect-image')
@@ -23,6 +22,6 @@ export class DetectImageController {
 
     const data = await file.toBuffer(); // throws a 413 past the size limit
     req.log.info({ bytes: data.length, type: file.mimetype }, 'detect-image');
-    return this.provider.detectImage({ data, filename: file.filename, mimeType: file.mimetype });
+    return this.ai.detectImage({ data, filename: file.filename, mimeType: file.mimetype });
   }
 }

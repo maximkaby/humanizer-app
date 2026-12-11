@@ -1,6 +1,6 @@
 import { Controller, Post } from '@nestjs/common';
 
-import { ApiError } from '../errors';
+import { ApiError } from '../common/api-error';
 
 /** In-Depth Analysis needs an LLM that is not chosen yet; the app keeps its mock until then. */
 @Controller('v1')

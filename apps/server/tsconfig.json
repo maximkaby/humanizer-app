@@ -8,9 +8,10 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
     "verbatimModuleSyntax": true,
     "types": ["node"],
     "resolveJsonModule": true
   },
-  "include": ["src", "test", "scripts", "tsup.config.ts"]
+  "include": ["src", "test", "scripts", "tsup.config.ts", "vitest.config.ts"]
 }

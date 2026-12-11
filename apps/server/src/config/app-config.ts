@@ -9,7 +9,7 @@ const envSchema = z.object({
   TRUST_PROXY: z.string().default('false'),
 });
 
-export type Config = {
+export type AppConfig = {
   port: number;
   zerogptApiKey: string;
   zerogptBaseUrl: string;
@@ -24,7 +24,7 @@ export type Config = {
 };
 
 /** Reads and checks the environment. Throws when something required is missing. */
-export function loadConfig(env: NodeJS.ProcessEnv): Config {
+export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   const e = envSchema.parse(env);
   return {
     port: e.PORT,
