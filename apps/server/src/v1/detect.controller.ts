@@ -6,7 +6,7 @@ import { bodyPipe } from '../common/body.pipe';
 import { AiProvider } from '../ai/ai-provider';
 import { textSchema } from '../common/schemas';
 
-const DetectBody = bodyPipe((config) => z.object({ text: textSchema(config.get('maxTextChars', { infer: true })) }));
+const DetectBody = bodyPipe((config) => z.object({ text: textSchema(config.get('maxTextCharacters', { infer: true })) }));
 
 @Controller('v1')
 export class DetectController {
@@ -14,8 +14,8 @@ export class DetectController {
 
   @Post('detect')
   @HttpCode(200)
-  detect(@Body(DetectBody) { text }: { text: string }, @Req() req: FastifyRequest) {
-    req.log.info({ chars: text.length }, 'detect');
+  detect(@Body(DetectBody) { text }: { text: string }, @Req() request: FastifyRequest) {
+    request.log.info({ characters: text.length }, 'detect');
     return this.ai.detect(text);
   }
 }

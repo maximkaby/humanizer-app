@@ -2,12 +2,12 @@ import { z } from 'zod';
 
 import { ApiError } from './api-error';
 
-/** User text: trimmed, not empty, at most `maxChars` characters. */
-export function textSchema(maxChars: number) {
+/** User text: trimmed, not empty, at most `maxCharacters` characters. */
+export function textSchema(maxCharacters: number) {
   return z.string().transform((value) => {
     const text = value.trim();
     if (!text) throw new ApiError(400, 'bad_request', 'Text is empty.');
-    if (text.length > maxChars) throw new ApiError(413, 'too_large', `Text is longer than ${maxChars} characters.`);
+    if (text.length > maxCharacters) throw new ApiError(413, 'too_large', `Text is longer than ${maxCharacters} characters.`);
     return text;
   });
 }

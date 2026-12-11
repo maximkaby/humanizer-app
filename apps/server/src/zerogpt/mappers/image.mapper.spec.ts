@@ -21,7 +21,7 @@ describe('mapImage', () => {
   });
 
   it('reads a SynthID watermark, camera metadata and a C2PA signature', () => {
-    const r = mapImage(
+    const result = mapImage(
       {
         ...data,
         result: 12,
@@ -36,11 +36,11 @@ describe('mapImage', () => {
       },
       now,
     );
-    expect(r.watermark).toEqual({ label: 'OpenAI GPT-Image-2 SynthID', confidence: 99.99 });
-    expect(r.classifier).toEqual({ aiGenerated: false, confidence: 88 });
-    expect(r.hasCameraMetadata).toBe(true);
-    expect(r.c2pa).toBe('present');
-    expect(r.verdict).toBe('human');
-    expect(r).not.toHaveProperty('sourceModel');
+    expect(result.watermark).toEqual({ label: 'OpenAI GPT-Image-2 SynthID', confidence: 99.99 });
+    expect(result.classifier).toEqual({ aiGenerated: false, confidence: 88 });
+    expect(result.hasCameraMetadata).toBe(true);
+    expect(result.c2pa).toBe('present');
+    expect(result.verdict).toBe('human');
+    expect(result).not.toHaveProperty('sourceModel');
   });
 });

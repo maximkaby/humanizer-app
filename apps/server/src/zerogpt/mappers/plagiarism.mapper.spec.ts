@@ -24,22 +24,22 @@ describe('mapPlagiarism', () => {
   });
 
   it('marks the matched sentences in the checked text', () => {
-    expect(result.matches.map((r) => text.slice(r.start, r.end))).toEqual(data.globalsentences);
+    expect(result.matches.map((range) => text.slice(range.start, range.end))).toEqual(data.globalsentences);
   });
 });
 
 describe('sentencesToRanges', () => {
   it('returns sorted, merged ranges and skips sentences not in the text', () => {
-    const t = 'A b. C d. E f.';
-    expect(sentencesToRanges(['E f.', 'Missing.', 'A b.', 'A b. C d.'], t)).toEqual([
+    const sample = 'A b. C d. E f.';
+    expect(sentencesToRanges(['E f.', 'Missing.', 'A b.', 'A b. C d.'], sample)).toEqual([
       { start: 0, end: 9 },
       { start: 10, end: 14 },
     ]);
   });
 
   it('matches across different whitespace and HTML entities', () => {
-    const t = 'Tom &  Jerry ran.\nThen   they stopped.';
-    expect(sentencesToRanges(['Tom &amp; Jerry ran.', 'Then they stopped.'], t)).toEqual([
+    const sample = 'Tom &  Jerry ran.\nThen   they stopped.';
+    expect(sentencesToRanges(['Tom &amp; Jerry ran.', 'Then they stopped.'], sample)).toEqual([
       { start: 0, end: 17 },
       { start: 18, end: 38 },
     ]);

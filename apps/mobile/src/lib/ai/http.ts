@@ -16,7 +16,7 @@ export class AiHttpError extends Error {
 }
 
 /** Longer than the server's slowest provider call (plagiarism, 90 s). */
-const TIMEOUT_MS = 100_000;
+const TIMEOUT_MILLISECONDS = 100_000;
 
 /** `AiClient` over our `/v1/*` server. Answers are already in the contract's shape. */
 export function createHttpAiClient(baseUrl: string): AiClient {
@@ -25,25 +25,25 @@ export function createHttpAiClient(baseUrl: string): AiClient {
   async function request<T>(path: string, body: unknown): Promise<T> {
     const isForm = body instanceof FormData;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-    let res: Response;
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MILLISECONDS);
+    let response: Response;
     try {
-      res = await fetch(root + path, {
+      response = await fetch(root + path, {
         method: 'POST',
         headers: isForm ? undefined : { 'Content-Type': 'application/json' },
         body: isForm ? body : JSON.stringify(body),
         signal: controller.signal,
       });
-    } catch (e) {
-      throw new AiHttpError(0, 'network', (e as Error).message);
+    } catch (error) {
+      throw new AiHttpError(0, 'network', (error as Error).message);
     } finally {
       clearTimeout(timer);
     }
 
-    const json = (await res.json().catch(() => null)) as T | ApiErrorBody | null;
-    if (!res.ok) {
+    const json = (await response.json().catch(() => null)) as T | ApiErrorBody | null;
+    if (!response.ok) {
       const error = (json as ApiErrorBody | null)?.error;
-      throw new AiHttpError(res.status, error?.code ?? 'internal', error?.message ?? `HTTP ${res.status}`);
+      throw new AiHttpError(response.status, error?.code ?? 'internal', error?.message ?? `HTTP ${response.status}`);
     }
     return json as T;
   }

@@ -13,7 +13,7 @@ export type AppConfig = {
   port: number;
   zerogptApiKey: string;
   zerogptBaseUrl: string;
-  maxTextChars: number;
+  maxTextCharacters: number;
   corsOrigin?: string;
   /**
    * Behind Caddy/nginx: which proxy to trust for X-Forwarded-For, so the rate limit
@@ -25,13 +25,13 @@ export type AppConfig = {
 
 /** Reads and checks the environment. Throws when something required is missing. */
 export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
-  const e = envSchema.parse(env);
+  const parsed = envSchema.parse(env);
   return {
-    port: e.PORT,
-    zerogptApiKey: e.ZEROGPT_API_KEY,
-    zerogptBaseUrl: e.ZEROGPT_BASE_URL.replace(/\/+$/, ''),
-    maxTextChars: e.MAX_TEXT_CHARS,
-    corsOrigin: e.CORS_ORIGIN,
-    trustProxy: e.TRUST_PROXY === 'true' ? true : e.TRUST_PROXY === 'false' ? false : e.TRUST_PROXY,
+    port: parsed.PORT,
+    zerogptApiKey: parsed.ZEROGPT_API_KEY,
+    zerogptBaseUrl: parsed.ZEROGPT_BASE_URL.replace(/\/+$/, ''),
+    maxTextCharacters: parsed.MAX_TEXT_CHARS,
+    corsOrigin: parsed.CORS_ORIGIN,
+    trustProxy: parsed.TRUST_PROXY === 'true' ? true : parsed.TRUST_PROXY === 'false' ? false : parsed.TRUST_PROXY,
   };
 }

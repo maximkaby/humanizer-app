@@ -10,6 +10,6 @@ describe('loadConfig', () => {
   });
 
   it('fills defaults', () => {
-    expect(config).toMatchObject({ port: 3000, maxTextChars: 10000, zerogptBaseUrl: 'https://api.zerogpt.com' });
+    expect(config).toMatchObject({ port: 3000, maxTextCharacters: 10000, zerogptBaseUrl: 'https://api.zerogpt.com' });
   });
 });

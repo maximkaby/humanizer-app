@@ -3,7 +3,7 @@
     "path": "/api/detect/detectText"
   },
   "status": 200,
-  "ms": 1256,
+  "elapsedMilliseconds": 1256,
   "body": {
     "success": true,
     "code": 200,

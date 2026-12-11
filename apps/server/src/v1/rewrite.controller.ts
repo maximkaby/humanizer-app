@@ -8,7 +8,7 @@ import { AiProvider } from '../ai/ai-provider';
 import { textSchema } from '../common/schemas';
 
 const RewriteBody = bodyPipe((config) =>
-  z.object({ text: textSchema(config.get('maxTextChars', { infer: true })), readability: z.enum(READABILITY_LEVELS) }),
+  z.object({ text: textSchema(config.get('maxTextCharacters', { infer: true })), readability: z.enum(READABILITY_LEVELS) }),
 );
 
 @Controller('v1')
@@ -17,15 +17,15 @@ export class RewriteController {
 
   @Post('humanize')
   @HttpCode(200)
-  humanize(@Body(RewriteBody) input: RewriteInput, @Req() req: FastifyRequest) {
-    req.log.info({ chars: input.text.length, readability: input.readability }, 'humanize');
+  humanize(@Body(RewriteBody) input: RewriteInput, @Req() request: FastifyRequest) {
+    request.log.info({ characters: input.text.length, readability: input.readability }, 'humanize');
     return this.ai.rewrite('humanize', input);
   }
 
   @Post('paraphrase')
   @HttpCode(200)
-  paraphrase(@Body(RewriteBody) input: RewriteInput, @Req() req: FastifyRequest) {
-    req.log.info({ chars: input.text.length, readability: input.readability }, 'paraphrase');
+  paraphrase(@Body(RewriteBody) input: RewriteInput, @Req() request: FastifyRequest) {
+    request.log.info({ characters: input.text.length, readability: input.readability }, 'paraphrase');
     return this.ai.rewrite('paraphrase', input);
   }
 }

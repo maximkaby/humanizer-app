@@ -18,20 +18,20 @@ describe('POST /v1/plagiarism', () => {
     const app = await createApp({ config: loadConfig({ ZEROGPT_API_KEY: 'k' }), provider: { checkPlagiarism } as unknown as AiProvider });
     return { app, checkPlagiarism };
   };
-  const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
+  const words = (count: number) => Array.from({ length: count }, (_, index) => `word${index}`).join(' ');
 
   it('rejects 20 words without paying for a ZeroGPT call', async () => {
     const { app, checkPlagiarism } = await setup();
-    const res = await app.inject({ method: 'POST', url: '/v1/plagiarism', payload: { text: words(20) } });
-    expect(res.statusCode).toBe(400);
-    expect(res.json().error.code).toBe('bad_request');
+    const response = await app.inject({ method: 'POST', url: '/v1/plagiarism', payload: { text: words(20) } });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe('bad_request');
     expect(checkPlagiarism).not.toHaveBeenCalled();
   });
 
   it('checks 21 words', async () => {
     const { app, checkPlagiarism } = await setup();
-    const res = await app.inject({ method: 'POST', url: '/v1/plagiarism', payload: { text: words(21) } });
-    expect(res.statusCode).toBe(200);
+    const response = await app.inject({ method: 'POST', url: '/v1/plagiarism', payload: { text: words(21) } });
+    expect(response.statusCode).toBe(200);
     expect(checkPlagiarism).toHaveBeenCalledWith(words(21));
   });
 });

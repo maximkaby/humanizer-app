@@ -24,36 +24,36 @@ export class ZeroGptClient {
     this.apiKey = config.get('zerogptApiKey', { infer: true });
   }
 
-  postJson<T>(path: string, body: unknown, timeoutMs: number): Promise<T> {
-    return this.post(path, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, timeoutMs);
+  postJson<T>(path: string, body: unknown, timeoutMilliseconds: number): Promise<T> {
+    return this.post(path, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, timeoutMilliseconds);
   }
 
-  postForm<T>(path: string, form: FormData, timeoutMs: number): Promise<T> {
-    return this.post(path, { body: form }, timeoutMs);
+  postForm<T>(path: string, form: FormData, timeoutMilliseconds: number): Promise<T> {
+    return this.post(path, { body: form }, timeoutMilliseconds);
   }
 
-  private async post<T>(path: string, init: RequestInit, timeoutMs: number): Promise<T> {
+  private async post<T>(path: string, init: RequestInit, timeoutMilliseconds: number): Promise<T> {
     const started = Date.now();
-    let res: Response;
+    let response: Response;
     try {
-      res = await fetch(this.baseUrl + path, {
+      response = await fetch(this.baseUrl + path, {
         ...init,
         method: 'POST',
         headers: { ...(init.headers as Record<string, string>), ApiKey: this.apiKey },
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(timeoutMilliseconds),
       });
     } catch (error) {
-      return this.fail(path, (error as Error).name === 'TimeoutError' ? 'timeout' : 'network', { ms: Date.now() - started });
+      return this.fail(path, (error as Error).name === 'TimeoutError' ? 'timeout' : 'network', { elapsedMilliseconds: Date.now() - started });
     }
 
     let envelope: Envelope;
     try {
-      envelope = (await res.json()) as Envelope;
+      envelope = (await response.json()) as Envelope;
     } catch {
-      return this.fail(path, 'not json', { status: res.status });
+      return this.fail(path, 'not json', { status: response.status });
     }
-    if (!res.ok || envelope.success !== true) {
-      return this.fail(path, 'error answer', { status: res.status, code: envelope.code, message: envelope.message });
+    if (!response.ok || envelope.success !== true) {
+      return this.fail(path, 'error answer', { status: response.status, code: envelope.code, message: envelope.message });
     }
     return envelope.data as T;
   }

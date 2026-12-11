@@ -4,6 +4,6 @@ export const countWords = (text: string) => text.split(/\s+/).filter(Boolean).le
 export function splitSentences(text: string): string[] {
   return text
     .split(/(?<=[.!?]["'”’)\]]?)\s+/)
-    .map((s) => s.trim())
+    .map((sentence) => sentence.trim())
     .filter(Boolean);
 }

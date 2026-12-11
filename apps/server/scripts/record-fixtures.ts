@@ -7,11 +7,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-const BASE = process.env.ZEROGPT_BASE_URL ?? 'https://api.zerogpt.com';
-const KEY = process.env.ZEROGPT_API_KEY;
-if (!KEY) throw new Error('ZEROGPT_API_KEY is not set');
+const BASE_URL = process.env.ZEROGPT_BASE_URL ?? 'https://api.zerogpt.com';
+const API_KEY = process.env.ZEROGPT_API_KEY;
+if (!API_KEY) throw new Error('ZEROGPT_API_KEY is not set');
 
-const outDir = fileURLToPath(new URL('../test/fixtures/zerogpt/', import.meta.url));
+const outputDirectory = fileURLToPath(new URL('../test/fixtures/zerogpt/', import.meta.url));
 
 // Written for this fixture in a deliberately "AI" register; no personal data.
 const AI_TEXT =
@@ -34,29 +34,29 @@ function scrub(value: unknown): unknown {
   if (typeof value === 'string') return value.replace(/([?&](?:u|k|key|apikey|token)=)[^&\s)"']+/gi, '$1<redacted>');
   if (Array.isArray(value)) return value.map(scrub);
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, scrub(v)]));
+    return Object.fromEntries(Object.entries(value).map(([key, entryValue]) => [key, scrub(entryValue)]));
   }
   return value;
 }
 
 async function call(name: string, path: string, body: BodyInit, json: boolean) {
   const started = Date.now();
-  const res = await fetch(BASE + path, {
+  const response = await fetch(BASE_URL + path, {
     method: 'POST',
-    headers: { ApiKey: KEY!, ...(json ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { ApiKey: API_KEY!, ...(json ? { 'Content-Type': 'application/json' } : {}) },
     body,
     signal: AbortSignal.timeout(180_000),
   });
-  const text = await res.text();
+  const text = await response.text();
   let parsed: unknown = text;
   try {
     parsed = JSON.parse(text);
   } catch {
     // keep the raw text: a non-JSON answer is a finding too
   }
-  const record = { request: { path }, status: res.status, ms: Date.now() - started, body: scrub(parsed) };
-  await writeFile(outDir + `${name}.json`, JSON.stringify(record, null, 2) + '\n');
-  console.log(name, res.status, `${record.ms} ms`, typeof parsed === 'string' ? text.slice(0, 200) : '');
+  const record = { request: { path }, status: response.status, elapsedMilliseconds: Date.now() - started, body: scrub(parsed) };
+  await writeFile(outputDirectory + `${name}.json`, JSON.stringify(record, null, 2) + '\n');
+  console.log(name, response.status, `${record.elapsedMilliseconds} ms`, typeof parsed === 'string' ? text.slice(0, 200) : '');
 }
 
 const jobs: Record<string, () => Promise<void>> = {

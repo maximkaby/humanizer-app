@@ -21,25 +21,35 @@ export type ZeroGptDetectData = {
  * when our own splitter would cut them differently.
  */
 export function mapDetect(data: ZeroGptDetectData, text: string, now: Date): DetectionResult {
-  const found = data.h
-    .map((s) => s.trim())
+  const aiRanges = data.h
+    .map((aiSentence) => aiSentence.trim())
     .filter(Boolean)
-    .map((s) => ({ start: text.indexOf(s), end: text.indexOf(s) + s.length }))
-    .filter((r) => r.start >= 0)
-    .sort((a, b) => a.start - b.start);
+    .map((aiSentence) => {
+      const start = text.indexOf(aiSentence);
+      return { start, end: start + aiSentence.length };
+    })
+    .filter((range) => range.start >= 0)
+    .sort((first, second) => first.start - second.start);
 
   const sentences: DetectionSentence[] = [];
+  const pushHuman = (part: string) => {
+    for (const sentence of splitSentences(part)) sentences.push({ text: sentence, label: 'human' });
+  };
   let cursor = 0;
-  for (const r of found) {
-    if (r.start < cursor) continue; // overlaps the previous match
-    for (const s of splitSentences(text.slice(cursor, r.start))) sentences.push({ text: s, label: 'human' });
-    sentences.push({ text: text.slice(r.start, r.end), label: 'ai' });
-    cursor = r.end;
+  for (const range of aiRanges) {
+    if (range.start < cursor) continue; // overlaps the previous match
+    pushHuman(text.slice(cursor, range.start));
+    sentences.push({ text: text.slice(range.start, range.end), label: 'ai' });
+    cursor = range.end;
   }
-  for (const s of splitSentences(text.slice(cursor))) sentences.push({ text: s, label: 'human' });
+  pushHuman(text.slice(cursor));
 
   const aiScore = Math.round(data.fakePercentage);
-  const aiWords = data.aiWords ?? sentences.filter((s) => s.label === 'ai').reduce((n, s) => n + countWords(s.text), 0);
+  const aiWords =
+    data.aiWords ??
+    sentences
+      .filter((sentence) => sentence.label === 'ai')
+      .reduce((total, sentence) => total + countWords(sentence.text), 0);
   return {
     aiScore,
     verdict: verdictFromScore(aiScore),

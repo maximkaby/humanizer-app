@@ -3,7 +3,7 @@
     "path": "/api/transform/humanize"
   },
   "status": 200,
-  "ms": 5708,
+  "elapsedMilliseconds": 5708,
   "body": {
     "success": true,
     "code": 200,

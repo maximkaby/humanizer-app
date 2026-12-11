@@ -25,16 +25,16 @@ export type ZeroGptPlagiarismData = {
  */
 export const SPAM_DOMAINS: string[] = [];
 
-const num = (v: NumberLike | undefined) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const toNumber = (value: NumberLike | undefined) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 
-function isSpam(url: string, spam: string[]) {
+function isSpam(url: string, spamDomains: string[]) {
   let host: string;
   try {
     host = new URL(url).hostname.toLowerCase();
   } catch {
     return true; // not a link we can show
   }
-  return spam.some((d) => host === d || host.endsWith(`.${d}`));
+  return spamDomains.some((domain) => host === domain || host.endsWith(`.${domain}`));
 }
 
 /**
@@ -43,19 +43,19 @@ function isSpam(url: string, spam: string[]) {
  */
 export function sentencesToRanges(sentences: string[], text: string): TextRange[] {
   const ranges: TextRange[] = [];
-  for (const raw of sentences) {
-    const words = decodeEntities(raw).trim().split(/\s+/).filter(Boolean);
+  for (const sentence of sentences) {
+    const words = decodeEntities(sentence).trim().split(/\s+/).filter(Boolean);
     if (!words.length) continue;
-    const pattern = new RegExp(words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'));
-    const m = pattern.exec(text);
-    if (m) ranges.push({ start: m.index, end: m.index + m[0].length });
+    const pattern = new RegExp(words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'));
+    const match = pattern.exec(text);
+    if (match) ranges.push({ start: match.index, end: match.index + match[0].length });
   }
-  ranges.sort((a, b) => a.start - b.start);
+  ranges.sort((first, second) => first.start - second.start);
   const merged: TextRange[] = [];
-  for (const r of ranges) {
+  for (const range of ranges) {
     const last = merged[merged.length - 1];
-    if (last && r.start <= last.end) last.end = Math.max(last.end, r.end);
-    else merged.push({ ...r });
+    if (last && range.start <= last.end) last.end = Math.max(last.end, range.end);
+    else merged.push({ ...range });
   }
   return merged;
 }
@@ -67,19 +67,19 @@ export function mapPlagiarism(
   spamDomains: string[] = SPAM_DOMAINS,
 ): PlagiarismResult {
   const sources: PlagiarismSource[] = (data.result ?? [])
-    .filter((s) => !isSpam(s.url, spamDomains))
-    .map((s) => ({
-      title: decodeEntities(s.title?.trim() || s.url),
-      url: s.url,
-      matchedWords: num(s.wordsmatched),
-      percent: num(s.percentmatched),
+    .filter((source) => !isSpam(source.url, spamDomains))
+    .map((source) => ({
+      title: decodeEntities(source.title?.trim() || source.url),
+      url: source.url,
+      matchedWords: toNumber(source.wordsmatched),
+      percent: toNumber(source.percentmatched),
     }))
-    .sort((a, b) => b.percent - a.percent);
+    .sort((first, second) => second.percent - first.percent);
 
   return {
-    score: num(data.allpercentmatched),
-    totalWords: num(data.querywords),
-    matchedWords: num(data.allwordsmatched),
+    score: toNumber(data.allpercentmatched),
+    totalWords: toNumber(data.querywords),
+    matchedWords: toNumber(data.allwordsmatched),
     matches: sentencesToRanges(data.globalsentences ?? [], text),
     sources,
     checkedAt: now.toISOString(),

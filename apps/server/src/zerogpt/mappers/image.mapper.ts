@@ -20,19 +20,19 @@ const NO_METADATA = 'No Information Detected';
 
 /** Only facts ZeroGPT returns; analysis comes from a separate call. */
 export function mapImage(data: ZeroGptImageData, now: Date): ImageDetectionResult {
-  const d = data.result_details;
+  const details = data.result_details;
   const aiScore = Math.round(data.result);
-  const metadataLabel = Array.isArray(d.metadata) ? d.metadata[0] : d.metadata;
-  const [synthLabel, synthConfidence] = d.synthid ?? ['', 0];
+  const metadataLabel = Array.isArray(details.metadata) ? details.metadata[0] : details.metadata;
+  const [synthIdLabel, synthIdConfidence] = details.synthid ?? ['', 0];
 
   return {
     aiScore,
     verdict: verdictFromScore(aiScore),
-    ...(synthConfidence > 0 && synthLabel ? { watermark: { label: synthLabel, confidence: synthConfidence } } : {}),
-    classifier: { aiGenerated: d.ml_model[0] === 'AI Generated', confidence: d.ml_model[1] },
-    ...(d.source_model?.label ? { sourceModel: { label: d.source_model.label, confidence: d.source_model.confidence } } : {}),
+    ...(synthIdConfidence > 0 && synthIdLabel ? { watermark: { label: synthIdLabel, confidence: synthIdConfidence } } : {}),
+    classifier: { aiGenerated: details.ml_model[0] === 'AI Generated', confidence: details.ml_model[1] },
+    ...(details.source_model?.label ? { sourceModel: { label: details.source_model.label, confidence: details.source_model.confidence } } : {}),
     hasCameraMetadata: !!metadataLabel && metadataLabel !== NO_METADATA,
-    c2pa: !d.c2pa?.status || d.c2pa.status.toLowerCase() === 'absent' ? 'absent' : 'present',
+    c2pa: !details.c2pa?.status || details.c2pa.status.toLowerCase() === 'absent' ? 'absent' : 'present',
     checkedAt: now.toISOString(),
   };
 }
