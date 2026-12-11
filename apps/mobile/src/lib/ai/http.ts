@@ -1,0 +1,68 @@
+import type { ApiErrorBody, ApiErrorCode } from '@humanizer/contract';
+
+import { mockAiClient } from './mock';
+import type { AiClient, ImageInput } from './types';
+
+/** A non-2xx answer from our server, or no answer at all (`status` 0). */
+export class AiHttpError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: ApiErrorCode | 'network',
+    message: string,
+  ) {
+    super(message);
+    this.name = 'AiHttpError';
+  }
+}
+
+/** Longer than the server's slowest provider call (plagiarism, 90 s). */
+const TIMEOUT_MS = 100_000;
+
+/** `AiClient` over our `/v1/*` server. Answers are already in the contract's shape. */
+export function createHttpAiClient(baseUrl: string): AiClient {
+  const root = baseUrl.replace(/\/+$/, '');
+
+  async function request<T>(path: string, body: unknown): Promise<T> {
+    const isForm = body instanceof FormData;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    let res: Response;
+    try {
+      res = await fetch(root + path, {
+        method: 'POST',
+        headers: isForm ? undefined : { 'Content-Type': 'application/json' },
+        body: isForm ? body : JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch (e) {
+      throw new AiHttpError(0, 'network', (e as Error).message);
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const json = (await res.json().catch(() => null)) as T | ApiErrorBody | null;
+    if (!res.ok) {
+      const error = (json as ApiErrorBody | null)?.error;
+      throw new AiHttpError(res.status, error?.code ?? 'internal', error?.message ?? `HTTP ${res.status}`);
+    }
+    return json as T;
+  }
+
+  function imageForm(image: ImageInput): FormData {
+    const form = new FormData();
+    // React Native's FormData uploads a local file from { uri, name, type }.
+    form.append('file', { uri: image.uri, name: image.name, type: image.mimeType ?? 'image/jpeg' } as unknown as Blob);
+    return form;
+  }
+
+  return {
+    detect: (input) => request('/v1/detect', input),
+    humanize: (input) => request('/v1/humanize', input),
+    paraphrase: (input) => request('/v1/paraphrase', input),
+    checkPlagiarism: (input) => request('/v1/plagiarism', input),
+    detectImage: (image) => request('/v1/detect-image', imageForm(image)),
+    // In-Depth Analysis needs an LLM the server doesn't have yet (it answers 501).
+    analyze: mockAiClient.analyze,
+    analyzeImage: mockAiClient.analyzeImage,
+  };
+}
