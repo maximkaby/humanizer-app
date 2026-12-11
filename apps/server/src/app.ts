@@ -28,6 +28,7 @@ declare module 'fastify' {
 /** The only way to create the server: index.ts and the tests both go through here. */
 export function buildApp(deps: AppDeps): FastifyInstance {
   const app = Fastify({
+    trustProxy: deps.config.trustProxy,
     logger: deps.logger
       ? { redact: ['req.headers.authorization', 'req.headers.apikey', 'req.body'] }
       : false,

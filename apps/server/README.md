@@ -26,6 +26,7 @@ ZeroGPT's own error messages are logged, never sent to the client.
 | `ZEROGPT_BASE_URL` | `https://api.zerogpt.com` | |
 | `MAX_TEXT_CHARS` | `10000` | longer text gets 413 |
 | `CORS_ORIGIN` | off | only for a web client |
+| `TRUST_PROXY` | `false` | `true` behind Caddy, so the rate limit counts each client, not the proxy |
 
 Locally: copy `.env.example` to `.env` and put the key there (gitignored).
 
@@ -51,7 +52,7 @@ ZeroGPT only accepts calls from whitelisted IPs: add the VPS's static IP in the 
 # on the VPS, from a checkout of this repo
 docker build -f apps/server/Dockerfile -t humanizer-server .
 docker run -d --name humanizer-server --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 -e ZEROGPT_API_KEY=... humanizer-server
+  -p 127.0.0.1:3000:3000 -e ZEROGPT_API_KEY=... -e TRUST_PROXY=true humanizer-server
 curl localhost:3000/health   # {"ok":true}
 ```
 

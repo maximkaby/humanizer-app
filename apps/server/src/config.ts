@@ -6,6 +6,7 @@ const envSchema = z.object({
   ZEROGPT_BASE_URL: z.url().default('https://api.zerogpt.com'),
   MAX_TEXT_CHARS: z.coerce.number().int().positive().default(10000),
   CORS_ORIGIN: z.string().min(1).optional(),
+  TRUST_PROXY: z.enum(['true', 'false']).default('false'),
 });
 
 export type Config = {
@@ -14,6 +15,8 @@ export type Config = {
   zerogptBaseUrl: string;
   maxTextChars: number;
   corsOrigin?: string;
+  /** Behind Caddy/nginx: take the client IP from X-Forwarded-For (rate limit per client). */
+  trustProxy: boolean;
 };
 
 /** Reads and checks the environment. Throws when something required is missing. */
@@ -25,5 +28,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     zerogptBaseUrl: e.ZEROGPT_BASE_URL.replace(/\/+$/, ''),
     maxTextChars: e.MAX_TEXT_CHARS,
     corsOrigin: e.CORS_ORIGIN,
+    trustProxy: e.TRUST_PROXY === 'true',
   };
 }

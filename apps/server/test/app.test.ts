@@ -48,6 +48,21 @@ describe('rate limit', () => {
     expect(res.statusCode).toBe(429);
     expect(res.json().error.code).toBe('rate_limited');
   });
+
+  it('counts each client separately behind a proxy when TRUST_PROXY is on', async () => {
+    const app = buildApp({ config: loadConfig({ ZEROGPT_API_KEY: 'k', TRUST_PROXY: 'true' }), provider: stubProvider });
+    const from = (ip: string) => ({ method: 'GET' as const, url: '/health', headers: { 'x-forwarded-for': ip } });
+    for (let i = 0; i < 60; i++) await app.inject(from('203.0.113.1'));
+    expect((await app.inject(from('203.0.113.1'))).statusCode).toBe(429);
+    expect((await app.inject(from('203.0.113.2'))).statusCode).toBe(200);
+  });
+
+  it('ignores X-Forwarded-For by default, so clients cannot dodge the limit', async () => {
+    const app = buildApp({ config, provider: stubProvider });
+    for (let i = 0; i < 60; i++) await app.inject({ method: 'GET', url: '/health', headers: { 'x-forwarded-for': `203.0.113.${i}` } });
+    const res = await app.inject({ method: 'GET', url: '/health', headers: { 'x-forwarded-for': '203.0.113.99' } });
+    expect(res.statusCode).toBe(429);
+  });
 });
 
 describe('textSchema', () => {
