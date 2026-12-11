@@ -1,0 +1,49 @@
+{
+  "_note": "Hand-built from the field list of a real call on 2026-12-10 (live recording failed upstream on 2026-12-11). Replace with a recorded response.",
+  "data": {
+    "querywords": 58,
+    "allwordsmatched": 41,
+    "allpercentmatched": 71,
+    "globalsentences": [
+      "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.",
+      "We are met on a great battle-field of that war."
+    ],
+    "count": 3,
+    "cost": 0.11,
+    "result": [
+      {
+        "index": 1,
+        "url": "https://example-essays.test/gettysburg",
+        "title": "Gettysburg Address essay",
+        "wordsmatched": 11,
+        "percentmatched": 19,
+        "textsnippet": "... We are met on a great battle-field of that war ...",
+        "textmatched": "We are met on a great battle-field of that war.",
+        "highlighted_text_html": "",
+        "sentences": []
+      },
+      {
+        "index": 2,
+        "url": "https://www.loc.gov/gettysburg-address",
+        "title": "Gettysburg Address &amp; its drafts",
+        "wordsmatched": 41,
+        "percentmatched": 71,
+        "textsnippet": "Four score and seven years ago ...",
+        "textmatched": "Four score and seven years ago ... created equal.",
+        "highlighted_text_html": "",
+        "sentences": []
+      },
+      {
+        "index": 3,
+        "url": "https://spam.copycat.test/a/b",
+        "title": "Free essays",
+        "wordsmatched": "30",
+        "percentmatched": "52",
+        "textsnippet": "",
+        "textmatched": "",
+        "highlighted_text_html": "",
+        "sentences": []
+      }
+    ]
+  }
+}

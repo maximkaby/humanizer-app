@@ -96,7 +96,7 @@ export type PlagiarismResult = {
   totalWords: number;
   /** Words found on at least one source (`allwordsmatched`) */
   matchedWords: number;
-  /** Parts of the checked text found online, for highlighting (`highlighted_text_html`) */
+  /** Parts of the checked text found online, for highlighting (`globalsentences`, found in the text) */
   matches: TextRange[];
   /** Most matched first (`result`) */
   sources: PlagiarismSource[];
