@@ -1,15 +1,13 @@
 import { buildApp } from './app';
 import { loadConfig } from './config';
-import { ApiError } from './errors';
-import type { Provider } from './providers/types';
+import { createZeroGptProvider } from './providers/zerogpt';
+import { createZeroGptClient } from './providers/zerogpt/client';
 
 const config = loadConfig(process.env);
-
-// Replaced by the ZeroGPT provider in the next commits.
-const notReady = async (): Promise<never> => {
-  throw new ApiError(501, 'not_implemented', 'Not available yet.');
-};
-const provider: Provider = { detect: notReady, rewrite: notReady, checkPlagiarism: notReady, detectImage: notReady };
-
-const app = buildApp({ config, provider, logger: true });
+const app = buildApp({
+  config,
+  logger: true,
+  provider: (log) =>
+    createZeroGptProvider(createZeroGptClient({ baseUrl: config.zerogptBaseUrl, apiKey: config.zerogptApiKey, log })),
+});
 await app.listen({ host: '0.0.0.0', port: config.port });
