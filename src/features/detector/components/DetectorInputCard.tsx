@@ -13,25 +13,29 @@ type Props = {
   maxChars: number;
   onPdf: () => void;
   onPaste: () => void;
+  /** Defaults to the detector's "Text to analyze"; the Plagiarism tab passes its own */
+  label?: string;
+  placeholder?: string;
 };
 
-/** Input block on the Text tab: label, text field, counter with clear, PDF and Paste. */
-export function DetectorInputCard({ value, onChangeText, maxChars, onPdf, onPaste }: Props) {
+/** Input block on the Text and Plagiarism tabs: label, text field, counter with clear, PDF and Paste. */
+export function DetectorInputCard({ value, onChangeText, maxChars, onPdf, onPaste, label, placeholder }: Props) {
   const { t } = useTranslation();
   const overLimit = value.length > maxChars;
+  const title = label ?? t('tools.detector.inputTitle');
 
   return (
     <View style={styles.card}>
       <AppText color={Colors.textSecondary} style={styles.label}>
-        {t('tools.detector.inputTitle')}
+        {title}
       </AppText>
 
       <TextInput
         value={value}
         onChangeText={onChangeText}
-        placeholder={t('tools.detector.placeholder')}
+        placeholder={placeholder ?? t('tools.detector.placeholder')}
         placeholderTextColor={Colors.textMuted}
-        accessibilityLabel={t('tools.detector.inputTitle')}
+        accessibilityLabel={title}
         multiline
         textAlignVertical="top"
         style={styles.input}
