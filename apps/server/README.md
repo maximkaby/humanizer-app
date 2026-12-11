@@ -63,6 +63,9 @@ pnpm --filter @humanizer/server test
 To point the app at it, set `EXPO_PUBLIC_API_URL=http://<your Mac's LAN IP>:3000` in
 `apps/mobile/.env.local` and restart Expo. On a phone, `localhost` is the phone itself.
 
+Postman: import `postman/humanizer-api.postman_collection.json` and `postman/local.postman_environment.json`.
+The **Free** folder never reaches ZeroGPT; the **Paid** folder spends balance (prices in each request's description).
+
 `scripts/record-fixtures.ts` re-records real ZeroGPT answers into `test/fixtures/zerogpt/`
 (costs a few cents; see the file header).
 
