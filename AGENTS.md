@@ -8,7 +8,15 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
 3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
 
+## Monorepo
+
+pnpm workspaces + Turborepo. The Expo app lives in `apps/mobile`; later the API server goes in `apps/server` and shared types in `packages/*`. Install dependencies from the repo root only (`pnpm install`). There is no `metro.config.js`: Expo configures Metro for monorepos itself. `app.json` and `eas.json` live in `apps/mobile`, and Expo / EAS commands run from there.
+
+From the root: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` run the task in every package through Turborepo.
+
 ## Commands
+
+Run these from `apps/mobile`:
 
 Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
 
@@ -25,11 +33,11 @@ Run lint and typecheck before declaring any task done.
 
 ## Design
 
-Read `docs/DESIGN.md` before building or changing UI: the "Native Glass" style rules, color/type/spacing tokens and the shared components in `src/components/ui/`.
+Read `docs/DESIGN.md` before building or changing UI: the "Native Glass" style rules, color/type/spacing tokens and the shared components in `apps/mobile/src/components/ui/`.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
+- Use **Expo Router** for all navigation. Routes live in `apps/mobile/src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `apps/mobile/src/app/`.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
