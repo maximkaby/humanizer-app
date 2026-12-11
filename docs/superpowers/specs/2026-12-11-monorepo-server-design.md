@@ -82,7 +82,7 @@ turbo.json           tasks: dev, build, lint, typecheck, test
 ### `apps/server`
 
 - Node 22+ (the user's local Node is 26), TypeScript, ESM. Fastify 5.
-- Dev: `tsx watch src/index.ts`. Build: `tsc` to `dist/`. Start: `node dist/index.js`.
+- Dev: `tsx watch src/index.ts`. Build: `tsup` bundles the server and `@humanizer/contract` into `dist/` (Node cannot run the contract's `.ts` source from production deps). Start: `node dist/index.js`.
 - Plugins: `@fastify/cors`, `@fastify/multipart` (image upload), `@fastify/rate-limit` with one global per-IP limit as basic abuse protection (real quotas are HUM-22).
 - Validation: zod schemas for request bodies, mapped to `400 bad_request`.
 - Config from env, validated at startup with zod: `PORT` (default 3000), `ZEROGPT_API_KEY` (required), `ZEROGPT_BASE_URL` (default `https://api.zerogpt.com`), `MAX_TEXT_CHARS` (default 10000, matches the app limit), `CORS_ORIGIN` (optional).
