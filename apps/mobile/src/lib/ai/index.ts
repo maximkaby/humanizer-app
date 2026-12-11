@@ -5,4 +5,3 @@ import type { AiClient } from './types';
 export const ai: AiClient = mockAiClient;
 
 export * from './types';
-export { verdictFromScore } from './verdict';

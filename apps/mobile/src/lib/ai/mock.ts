@@ -1,5 +1,5 @@
 import type { AiClient, DetectionSentence, PlagiarismSource, Readability, TextRange } from './types';
-import { verdictFromScore } from './verdict';
+import { verdictFromScore } from '@humanizer/contract';
 
 // Stub: answers with fake data after a delay, like a real server.
 
