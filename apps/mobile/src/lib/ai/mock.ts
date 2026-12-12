@@ -168,8 +168,8 @@ export const mockAiClient: AiClient = {
     return { text: rewriteForLevel(splitSentences(text).reverse(), readability) };
   },
 
-  // Shaped like the real ZeroGPT answer for a GPT Image photo (2026-12-10):
-  // result 99, SynthID 99.99, ml_model AI 97.46, source GPT Image 96.59, no EXIF, no C2PA.
+  // Shaped like the real ZeroGPT answer for a GPT Image photo (2026-12-12, image-synthid.json):
+  // result 99, SynthID 99.99, ml_model AI 97.46, source GPT Image 97.77, no EXIF, no C2PA.
   // The same file always gets the same score.
   async detectImage({ name, size }) {
     await delay(1600);
@@ -179,11 +179,14 @@ export const mockAiClient: AiClient = {
     return {
       aiScore,
       verdict,
-      watermark: ai && aiScore >= 90 ? { label: 'OpenAI GPT-Image-2 SynthID', confidence: 99.99 } : undefined,
+      watermark: ai && aiScore >= 90 ? { found: true, label: 'OpenAI GPT-Image-2 SynthID', confidence: 99.99 } : { found: false },
+      c2pa: { found: false },
       classifier: { aiGenerated: verdict !== 'human', confidence: verdict === 'human' ? 100 - aiScore : aiScore },
-      sourceModel: ai ? { label: 'GPT Image', confidence: 96.59 } : undefined,
-      hasCameraMetadata: verdict === 'human',
-      c2pa: 'absent',
+      sourceModel: ai ? { label: 'GPT Image', confidence: 97.77 } : undefined,
+      textCheck: { aiDetected: false, confidence: 0 },
+      screenRecapture: { detected: false },
+      metadata: verdict === 'human' ? { found: true, label: 'Apple iPhone 15 Pro' } : { found: false },
+      detectionStep: 3,
       checkedAt: new Date().toISOString(),
     };
   },

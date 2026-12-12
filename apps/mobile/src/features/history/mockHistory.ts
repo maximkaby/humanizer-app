@@ -208,11 +208,14 @@ export const MOCK_HISTORY: HistoryItem[] = [
     image: { uri: GPT_IMAGE_SAMPLE, name: 'IMG_2041.jpg', mimeType: 'image/jpeg', size: 111_676, width: 1280, height: 960 },
     result: {
       aiScore: 99,
-      watermark: { label: 'OpenAI GPT-Image-2 SynthID', confidence: 99.99 },
+      watermark: { found: true, label: 'OpenAI GPT-Image-2 SynthID', confidence: 99.99 },
+      c2pa: { found: false },
       classifier: { aiGenerated: true, confidence: 97.46 },
-      sourceModel: { label: 'GPT Image', confidence: 96.59 },
-      hasCameraMetadata: false,
-      c2pa: 'absent',
+      sourceModel: { label: 'GPT Image', confidence: 97.77 },
+      textCheck: { aiDetected: false, confidence: 0 },
+      screenRecapture: { detected: false },
+      metadata: { found: false },
+      detectionStep: 3,
       analysis:
         'The image looks like a generated stock photo. The text on the poster and the mug is unusually crisp and ' +
         'evenly set, which is typical of recent image models. The skin is too smooth, the Apple logo on the laptop ' +
@@ -270,9 +273,10 @@ export const MOCK_HISTORY: HistoryItem[] = [
     image: { uri: 'https://picsum.photos/id/1025/1200/900', name: 'dog_portrait.png', mimeType: 'image/png', size: 2_430_000, width: 1200, height: 900 },
     result: {
       aiScore: 46,
-      classifier: { aiGenerated: true, confidence: 46 },
-      hasCameraMetadata: false,
-      c2pa: 'absent',
+      // ZeroGPT stopped early: a signature answered, the other checks did not run.
+      c2pa: { found: true, issuer: 'Adobe' },
+      metadata: { found: false },
+      detectionStep: 1,
       analysis:
         'The result is uncertain. The fur and the background blur look natural, but the file has no camera data ' +
         'and the edges around the ears are unusually soft, which can come from editing or upscaling. No AI ' +
@@ -295,9 +299,13 @@ export const MOCK_HISTORY: HistoryItem[] = [
     image: { uri: 'https://picsum.photos/id/1015/1200/900', name: 'IMG_1187.HEIC', mimeType: 'image/heic', size: 3_870_000, width: 1200, height: 900 },
     result: {
       aiScore: 8,
+      watermark: { found: false },
+      c2pa: { found: false },
       classifier: { aiGenerated: false, confidence: 92 },
-      hasCameraMetadata: true,
-      c2pa: 'absent',
+      textCheck: { aiDetected: false, confidence: 0 },
+      screenRecapture: { detected: false },
+      metadata: { found: true, label: 'Apple iPhone 15 Pro' },
+      detectionStep: 3,
     },
   }),
 ];

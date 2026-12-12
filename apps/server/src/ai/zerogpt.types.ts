@@ -1,53 +1,31 @@
-// Shapes of ZeroGPT's `data` objects, as recorded on 2026-12-11 (test/fixtures/zerogpt/).
+// ZeroGPT's `data` objects. Another company's API: we cannot trust their shape, so every field
+// is `unknown` and read with the readers in common/utils.ts. The comments say what the recorded
+// answers held (test/fixtures/zerogpt/, 2026-12-11).
 
-/** `POST /api/detect/detectText` */
-export type ZeroGptDetectData = {
-  fakePercentage: number;
-  /** AI sentences, verbatim from the input */
-  h: string[];
-  /** Came back empty in every recorded call */
-  sentences?: string[];
-  textWords?: number;
-  aiWords?: number;
-  feedback?: string;
-  input_text?: string;
-};
+type ZeroGptData<Fields extends string> = { [Field in Fields]?: unknown };
+
+/** `POST /api/detect/detectText`: `fakePercentage` 0–100, `h` the AI sentences verbatim, word counts. */
+export type ZeroGptDetectData = ZeroGptData<'fakePercentage' | 'h' | 'textWords' | 'aiWords'>;
 
 /** `POST /api/transform/humanize` */
-export type ZeroGptHumanizeData = { output?: unknown };
+export type ZeroGptHumanizeData = ZeroGptData<'output'>;
 
 /** `POST /api/transform/paraphrase` */
-export type ZeroGptParaphraseData = { message?: unknown };
+export type ZeroGptParaphraseData = ZeroGptData<'message'>;
 
-type NumberLike = number | string;
+/**
+ * `POST /api/detect/textPlagiarism` (Copyscape behind ZeroGPT). Numbers often come as strings;
+ * `result` is a list of `{ url, title, wordsmatched, percentmatched }`, `globalsentences` the
+ * sentences of the checked text found online.
+ */
+export type ZeroGptPlagiarismData = ZeroGptData<
+  'querywords' | 'allwordsmatched' | 'allpercentmatched' | 'globalsentences' | 'result'
+>;
 
-/** `POST /api/detect/textPlagiarism` (Copyscape behind ZeroGPT). Numbers may come as strings. */
-export type ZeroGptPlagiarismData = {
-  querywords: NumberLike;
-  allwordsmatched: NumberLike;
-  allpercentmatched: NumberLike;
-  /** Sentences of the checked text found online */
-  globalsentences?: string[];
-  result?: {
-    url: string;
-    title?: string;
-    wordsmatched: NumberLike;
-    percentmatched: NumberLike;
-  }[];
-};
-
-type LabelScore = [string, number];
-
-/** `POST /api/image/aiImageDetect` */
-export type ZeroGptImageData = {
-  result: number;
-  result_details: {
-    /** `["No SynthID detected", 0]` when there is none */
-    synthid?: LabelScore | null;
-    ml_model: LabelScore;
-    source_model?: { label: string; confidence: number } | null;
-    /** `[label, explanation]`; older answers had a plain string */
-    metadata?: [string, string] | string | null;
-    c2pa?: { issuer: string | null; status: string } | null;
-  };
-};
+/**
+ * `POST /api/image/aiImageDetect`: `result` 0–100 and `result_details` with `synthid` and
+ * `ml_model` as `[label, score]`, `source_model` `{ label, confidence }`, `metadata`
+ * `[label, explanation]` (once a plain string), `c2pa` `{ status }`. `ml_model` came back null
+ * live on 2026-12-12.
+ */
+export type ZeroGptImageData = ZeroGptData<'result' | 'result_details'>;

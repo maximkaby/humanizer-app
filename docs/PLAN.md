@@ -88,11 +88,15 @@
 |---|---|
 | `aiScore` | `data.result` (0–100) |
 | `verdict` | по `aiScore`, те же пороги, что у текста |
-| `watermark` | `synthid` = `[label, confidence]`, например `["OpenAI GPT-Image-2 SynthID", 99.99]`; нет знака — поле не передаём |
-| `classifier` | `ml_model` = `["AI Generated", 97.46]` |
-| `sourceModel` | `source_model` = `{label: "GPT Image", confidence: 96.59}` |
-| `hasCameraMetadata` | `metadata`: `"No Information Detected"` → `false` |
-| `c2pa` | `c2pa.status`: `"Absent"` → `absent` |
+| `watermark` | `synthid` = `[label, confidence]`, например `["OpenAI GPT-Image-2 SynthID", 99.99]` → `{ found: true, label, confidence }`; `["No SynthID detected", 0]` → `{ found: false }` |
+| `c2pa` | `c2pa.status`: `"Absent"` → `{ found: false }`, другое → `{ found: true, issuer }` |
+| `classifier` | `ml_model` = `["AI Generated", 97.46]`; может прийти `null` |
+| `sourceModel` | `source_model` = `{label: "GPT Image", confidence: 97.77}` |
+| `textCheck` | `ocr` = `["OCR did not detect AI", 0]` → `{ aiDetected: false }` |
+| `screenRecapture` | `warnings[type=screen_recapture].metrics.is_screen` |
+| `metadata` | `metadata[0]`: `"No Information Detected"` → `{ found: false }`, другое → `{ found: true, label }` |
+| `detectionStep` | `detection_step`: 3 — прошли все проверки, меньше — ZeroGPT остановился раньше |
+| — | Поле не пришло, `null` или не того типа → в ответе его нет, приложение пишет «Не проверялось» (решено 12.12.2026) |
 | `checkedAt` | время на сервере |
 | `analysis` | **не** из ZeroGPT: у них `analysis_results` приходит `null` со статусом `pending`, а запроса, чтобы забрать его позже, нет. Делаем сами: `ai.analyzeImage()` → `/v1/analysis-image`, визуальная LLM смотрит на картинку и сигналы |
 

@@ -15,90 +15,145 @@ type Signal = {
   title: string;
   detail: string;
   value: string;
-  /** Strong signal: tinted with the AI zone colors; otherwise neutral grey */
+  /** ai: a sign of AI (red); human: a sign of a real photo (green); neutral: found nothing or not checked */
   tone: 'ai' | 'human' | 'neutral';
 };
 
-const percent = (n: number) => `${Math.round(n)}%`;
+/** C2PA signers that only sign generated images: their signature is a sign of AI. */
+const AI_SIGNERS = /openai|midjourney|stability|black forest|firefly/i;
 
-/** "Signals" list: the facts the image detector returned, one row each. */
+const percent = (value: number) => `${Math.round(value)}%`;
+
+/**
+ * "Signals" list: one row per check of the image detector, as ZeroGPT answered it.
+ * Checks missing from the result are not shown.
+ */
 export function ImageSignals({ result }: { result: ImageDetectionResult }) {
   const { t } = useTranslation();
-  const { watermark, classifier, sourceModel } = result;
+  const { watermark, c2pa, classifier, sourceModel, textCheck, screenRecapture, metadata } = result;
 
-  const signals: Signal[] = [
-    watermark
-      ? {
-          key: 'watermark',
-          icon: 'watermark',
-          title: t('report.image.watermark'),
-          detail: t('report.image.watermarkFound', { label: watermark.label }),
-          value: percent(watermark.confidence),
-          tone: 'ai',
-        }
-      : {
-          key: 'watermark',
-          icon: 'watermark',
-          title: t('report.image.watermark'),
-          detail: t('report.image.watermarkNone'),
-          value: t('report.image.none'),
-          tone: 'neutral',
-        },
-    {
-      key: 'classifier',
-      icon: 'cpu',
-      title: t('report.image.classifier'),
-      detail: t(classifier.aiGenerated ? 'report.image.classifierAi' : 'report.image.classifierHuman'),
-      value: percent(classifier.confidence),
-      tone: classifier.aiGenerated ? 'ai' : 'human',
-    },
-    ...(sourceModel
-      ? [
-          {
-            key: 'source',
-            icon: 'sparkles',
-            title: t('report.image.sourceModel'),
-            detail: sourceModel.label,
-            value: percent(sourceModel.confidence),
+  /** The row of a check that ran and found nothing. */
+  const nothingFound = (key: string, icon: IconName, title: string, detail: string): Signal => ({
+    key,
+    icon,
+    title,
+    detail,
+    value: t('report.image.no'),
+    tone: 'neutral',
+  });
+
+  const watermarkTitle = t('report.image.watermark');
+  const c2paTitle = t('report.image.c2pa');
+  const classifierTitle = t('report.image.classifier');
+  const sourceTitle = t('report.image.sourceModel');
+  const textTitle = t('report.image.textCheck');
+  const screenTitle = t('report.image.screen');
+  const metadataTitle = t('report.image.metadata');
+
+  // A check ZeroGPT sent nothing for (did not run, or sent it broken) gets no row.
+  const signals = [
+    !watermark
+      ? null
+      : watermark.found
+        ? {
+            key: 'watermark',
+            icon: 'watermark',
+            title: watermarkTitle,
+            detail: watermark.label ?? '',
+            value: watermark.confidence !== undefined ? percent(watermark.confidence) : t('report.image.yes'),
             tone: 'ai',
-          } satisfies Signal,
-        ]
-      : []),
-    {
-      key: 'metadata',
-      icon: 'camera',
-      title: t('report.image.metadata'),
-      detail: t(result.hasCameraMetadata ? 'report.image.metadataFound' : 'report.image.metadataNone'),
-      value: t(result.hasCameraMetadata ? 'report.image.found' : 'report.image.none'),
-      tone: result.hasCameraMetadata ? 'human' : 'neutral',
-    },
-    {
-      key: 'c2pa',
-      icon: 'seal',
-      title: t('report.image.c2pa'),
-      detail: t('report.image.c2paDetail'),
-      value: t(result.c2pa === 'present' ? 'report.image.present' : 'report.image.absent'),
-      tone: 'neutral',
-    },
-  ];
+          }
+        : nothingFound('watermark', 'watermark', watermarkTitle, t('report.image.watermarkNone')),
+    !c2pa
+      ? null
+      : c2pa.found
+        ? {
+            key: 'c2pa',
+            icon: 'seal',
+            title: c2paTitle,
+            detail: c2pa.issuer
+              ? t('report.image.c2paSigned', { issuer: c2pa.issuer })
+              : t('report.image.c2paSignedUnknown'),
+            value: t('report.image.yes'),
+            tone: c2pa.issuer && AI_SIGNERS.test(c2pa.issuer) ? 'ai' : 'neutral',
+          }
+        : nothingFound('c2pa', 'seal', c2paTitle, t('report.image.c2paNone')),
+    !classifier
+      ? null
+      : {
+          key: 'classifier',
+          icon: 'cpu',
+          title: classifierTitle,
+          detail: t(classifier.aiGenerated ? 'report.image.classifierAi' : 'report.image.classifierHuman'),
+          value: percent(classifier.confidence),
+          tone: classifier.aiGenerated ? 'ai' : 'human',
+        },
+    !sourceModel
+      ? null
+      : {
+          key: 'source',
+          icon: 'sparkles',
+          title: sourceTitle,
+          detail: sourceModel.label,
+          value: percent(sourceModel.confidence),
+          tone: 'ai',
+        },
+    !textCheck
+      ? null
+      : textCheck.aiDetected
+        ? {
+            key: 'text',
+            icon: 'lettering',
+            title: textTitle,
+            detail: t('report.image.textCheckAi'),
+            value: percent(textCheck.confidence),
+            tone: 'ai',
+          }
+        : nothingFound('text', 'lettering', textTitle, t('report.image.textCheckNone')),
+    !screenRecapture
+      ? null
+      : screenRecapture.detected
+        ? {
+            key: 'screen',
+            icon: 'display',
+            title: screenTitle,
+            detail: t('report.image.screenDetected'),
+            value: t('report.image.yes'),
+            tone: 'neutral',
+          }
+        : nothingFound('screen', 'display', screenTitle, t('report.image.screenNone')),
+    // We have not seen what ZeroGPT writes for a real camera yet, so a found label stays neutral.
+    !metadata
+      ? null
+      : metadata.found
+        ? {
+            key: 'metadata',
+            icon: 'camera',
+            title: metadataTitle,
+            detail: metadata.label ?? '',
+            value: t('report.image.yes'),
+            tone: 'neutral',
+          }
+        : nothingFound('metadata', 'camera', metadataTitle, t('report.image.metadataNone')),
+  ].filter((signal): signal is Signal => signal !== null);
 
   return (
     <GroupedList>
-      {signals.map((s, i) => {
-        const { color, background } = toneColors(s.tone);
+      {signals.map((signal, index) => {
+        const { color, background } = toneColors(signal.tone);
         return (
           <ListRow
-            key={s.key}
-            last={i === signals.length - 1}
-            leading={<IconTile icon={s.icon} color={color} background={background} />}
+            key={signal.key}
+            last={index === signals.length - 1}
+            leading={<IconTile icon={signal.icon} color={color} background={background} />}
             trailing={
-              <AppText color={s.tone === 'neutral' ? Colors.textSecondary : color} style={styles.value}>
-                {s.value}
+              <AppText color={signal.tone === 'neutral' ? Colors.textSecondary : color} style={styles.value}>
+                {signal.value}
               </AppText>
             }>
-            <AppText style={styles.title}>{s.title}</AppText>
+            <AppText style={styles.title}>{signal.title}</AppText>
             <AppText color={Colors.textSecondary} style={styles.detail}>
-              {s.detail}
+              {signal.detail}
             </AppText>
           </ListRow>
         );

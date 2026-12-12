@@ -12,7 +12,20 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { ApiError } from '../common/api-error';
-import { countWords, decodeEntities, findSentenceRanges, isUrlOnDomains, splitSentences, toNumber } from '../common/utils';
+import {
+  countWords,
+  decodeEntities,
+  findSentenceRanges,
+  isUrlOnDomains,
+  readLabelScore,
+  readNumber,
+  readObject,
+  readObjects,
+  readString,
+  readStrings,
+  splitSentences,
+  toNumber,
+} from '../common/utils';
 import type { AppConfig } from '../config/app-config';
 import { computeMetrics } from './metrics';
 import { ZeroGptClient } from './zerogpt.client';
@@ -53,7 +66,7 @@ export class AiService {
       ZEROGPT_TIMEOUTS.default,
     );
 
-    const aiRanges = data.h
+    const aiRanges = readStrings(data.h)
       .map((aiSentence) => aiSentence.trim())
       .filter(Boolean)
       .map((aiSentence) => {
@@ -83,9 +96,9 @@ export class AiService {
     );
     const sentences = [...walked.sentences, ...humanSentences(text.slice(walked.cursor))];
 
-    const aiScore = Math.round(data.fakePercentage);
+    const aiScore = Math.round(this.requiredScore(data.fakePercentage));
     const aiWords =
-      data.aiWords ??
+      readNumber(data.aiWords) ??
       sentences
         .filter((sentence) => sentence.label === 'ai')
         .reduce((total, sentence) => total + countWords(sentence.text), 0);
@@ -93,7 +106,7 @@ export class AiService {
       aiScore,
       verdict: verdictFromScore(aiScore),
       aiWords,
-      totalWords: data.textWords ?? countWords(text),
+      totalWords: readNumber(data.textWords) ?? countWords(text),
       sentences,
       checkedAt: new Date().toISOString(),
       metrics: computeMetrics(text, aiScore),
@@ -133,51 +146,90 @@ export class AiService {
       ZEROGPT_TIMEOUTS.plagiarism,
     );
 
-    const sources: PlagiarismSource[] = (data.result ?? [])
-      .filter((source) => !isUrlOnDomains(source.url, this.spamDomains))
-      .map((source) => ({
-        title: decodeEntities(source.title?.trim() || source.url),
-        url: source.url,
-        matchedWords: toNumber(source.wordsmatched),
-        percent: toNumber(source.percentmatched),
-      }))
+    const sources: PlagiarismSource[] = readObjects(data.result)
+      .flatMap((source) => {
+        const url = readString(source.url);
+        if (!url || isUrlOnDomains(url, this.spamDomains)) return [];
+        return [
+          {
+            title: decodeEntities(readString(source.title)?.trim() || url),
+            url,
+            matchedWords: toNumber(source.wordsmatched),
+            percent: toNumber(source.percentmatched),
+          },
+        ];
+      })
       .sort((first, second) => second.percent - first.percent);
 
     return {
-      score: toNumber(data.allpercentmatched),
+      score: this.requiredScore(data.allpercentmatched),
       totalWords: toNumber(data.querywords),
       matchedWords: toNumber(data.allwordsmatched),
-      matches: findSentenceRanges(data.globalsentences ?? [], text),
+      matches: findSentenceRanges(readStrings(data.globalsentences), text),
       sources,
       checkedAt: new Date().toISOString(),
     };
   }
 
-  /** Only facts ZeroGPT returns; the In-Depth Analysis is a separate call. */
+  /**
+   * Only facts ZeroGPT returns; the In-Depth Analysis is a separate call. A check whose field is
+   * missing, null or of another type is left out: ZeroGPT did not run it (it stops early once a
+   * signature or watermark answers) or sent it broken.
+   */
   async detectImage(image: UploadedImage): Promise<ImageDetectionResult> {
     const form = new FormData();
     form.append('file', new Blob([new Uint8Array(image.data)], { type: image.mimeType }), image.filename);
     const data = await this.zeroGpt.postForm<ZeroGptImageData>(ZEROGPT_PATHS.image, form, ZEROGPT_TIMEOUTS.image);
 
-    const details = data.result_details;
-    const aiScore = Math.round(data.result);
-    const metadataLabel = Array.isArray(details.metadata) ? details.metadata[0] : details.metadata;
-    const [synthIdLabel, synthIdConfidence] = details.synthid ?? ['', 0];
+    const aiScore = Math.round(this.requiredScore(data.result));
+    const details = readObject(data.result_details);
+    const synthId = readLabelScore(details.synthid);
+    const classifier = readLabelScore(details.ml_model);
+    const sourceModel = readObject(details.source_model);
+    const sourceLabel = readString(sourceModel.label);
+    const sourceConfidence = readNumber(sourceModel.confidence);
+    const ocr = readLabelScore(details.ocr);
+    const screenWarning = readObjects(details.warnings).find((warning) => warning.type === 'screen_recapture');
+    const metadataLabel = readString(Array.isArray(details.metadata) ? details.metadata[0] : details.metadata);
+    const c2pa = Array.isArray(details.c2pa) ? undefined : details.c2pa;
+    const c2paStatus = readString(readObject(c2pa).status);
+    const c2paIssuer = readString(readObject(c2pa).issuer);
+    const detectionStep = readNumber(details.detection_step);
 
     return {
       aiScore,
       verdict: verdictFromScore(aiScore),
-      ...(synthIdConfidence > 0 && synthIdLabel
-        ? { watermark: { label: synthIdLabel, confidence: synthIdConfidence } }
-        : {}),
-      classifier: { aiGenerated: details.ml_model[0] === 'AI Generated', confidence: details.ml_model[1] },
-      ...(details.source_model?.label
-        ? { sourceModel: { label: details.source_model.label, confidence: details.source_model.confidence } }
-        : {}),
-      hasCameraMetadata: !!metadataLabel && metadataLabel !== NO_CAMERA_METADATA,
-      c2pa: !details.c2pa?.status || details.c2pa.status.toLowerCase() === 'absent' ? 'absent' : 'present',
+      ...(synthId && {
+        watermark:
+          synthId.confidence > 0 && synthId.label
+            ? { found: true, label: synthId.label, confidence: synthId.confidence }
+            : { found: false },
+      }),
+      ...(c2paStatus && {
+        c2pa:
+          c2paStatus.toLowerCase() === 'absent' ? { found: false } : { found: true, ...(c2paIssuer && { issuer: c2paIssuer }) },
+      }),
+      ...(classifier && {
+        classifier: { aiGenerated: classifier.label === 'AI Generated', confidence: classifier.confidence },
+      }),
+      ...(sourceLabel && sourceConfidence !== undefined && { sourceModel: { label: sourceLabel, confidence: sourceConfidence } }),
+      ...(ocr && { textCheck: { aiDetected: ocr.confidence > 0, confidence: ocr.confidence } }),
+      ...(screenWarning && { screenRecapture: { detected: readObject(screenWarning.metrics).is_screen === true } }),
+      ...(metadataLabel && {
+        metadata: metadataLabel === NO_CAMERA_METADATA ? { found: false } : { found: true, label: metadataLabel },
+      }),
+      ...(detectionStep !== undefined && { detectionStep }),
       checkedAt: new Date().toISOString(),
     };
+  }
+
+  /** The main number of an answer: without it there is nothing to show, so it is a provider error. */
+  private requiredScore(value: unknown): number {
+    const score = readNumber(value);
+    if (score === undefined) {
+      throw new ApiError(502, 'provider_error', 'The checking service returned no result. Try again.');
+    }
+    return score;
   }
 
   private nonEmptyText(value: unknown): TextResult {

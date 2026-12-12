@@ -1,0 +1,75 @@
+{
+  "request": {
+    "path": "/api/image/aiImageDetect"
+  },
+  "status": 200,
+  "elapsedMilliseconds": 3659,
+  "body": {
+    "success": true,
+    "code": 200,
+    "message": "Image detection completed.",
+    "data": {
+      "id": "a0340909-0ced-4f3d-9281-3d2e5f95429e",
+      "status": "done",
+      "result": 99,
+      "result_details": {
+        "is_valid": true,
+        "detection_step": 3,
+        "final_result": "AI Generated",
+        "metadata": [
+          "No Information Detected",
+          "Could not find anything from ExifTool and Pillow metadata"
+        ],
+        "metadata_basic_source": null,
+        "ocr": [
+          "OCR did not detect AI",
+          0
+        ],
+        "synthid": [
+          "OpenAI GPT-Image-2 SynthID",
+          99.99973773956299
+        ],
+        "ml_model": [
+          "AI Generated",
+          97.4609375
+        ],
+        "source_model": {
+          "label": "GPT Image",
+          "confidence": 97.77138829231262
+        },
+        "c2pa": {
+          "issuer": null,
+          "status": "Absent"
+        },
+        "confidence": 99,
+        "final_label_confidence": 99,
+        "analysis_results": null,
+        "analysis_results_status": "pending",
+        "moderation": {
+          "stored": false,
+          "storage_reason": "retention_off"
+        },
+        "error_message": null,
+        "heatmap_url": "https://image-command-general--use2-az2--x-s3.s3express-use2-az2.us-east-2.amazonaws.com/uploads/heatmaps/heatmap_123b742d-c91a-4b93-aeb6-0773a49d4123_a0340909-0ced-4f3d-9281-3d2e5f95429e_photo_5255936035319914284_y_eba105d86b544d87bc12303cec8206ce.jpg",
+        "heatmap_status": "ready",
+        "warnings": [
+          {
+            "type": "synthid",
+            "label": "OpenAI GPT-Image-2 SynthID",
+            "confidence": 1
+          },
+          {
+            "type": "screen_recapture",
+            "label": "Normal",
+            "metrics": {
+              "is_screen": false
+            },
+            "confidence": 100
+          }
+        ]
+      },
+      "preview_url": null,
+      "file_url": "https://ai-image-detector-prod.nyc3.digitaloceanspaces.com/uploads/b0d093df-9b83-4396-bb5c-5be9d6997d6e_20261212-180524-e7bafb90_photo_5255936035319914284_y_eba105d86b544d87bc12303cec8206ce.jpg"
+    }
+  }
+}
