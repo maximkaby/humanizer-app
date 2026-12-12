@@ -162,8 +162,6 @@ const en: Translations = {
       signals: 'Signals',
       signalsNote: 'A watermark and a C2PA signature are the strongest proof. A missing signature or camera data proves nothing alone: messengers strip them.',
       stoppedEarly: 'ZeroGPT stopped at step {{step}} of 3: that was enough for an answer, so the other checks did not run.',
-      notChecked: 'Not checked',
-      notCheckedValue: '—',
       yes: 'Yes',
       no: 'No',
       watermark: 'AI watermark',

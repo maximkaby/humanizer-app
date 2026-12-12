@@ -26,21 +26,12 @@ const percent = (value: number) => `${Math.round(value)}%`;
 
 /**
  * "Signals" list: one row per check of the image detector, as ZeroGPT answered it.
- * A check missing from the result did not run, and says so instead of "No".
+ * Checks missing from the result are not shown.
  */
 export function ImageSignals({ result }: { result: ImageDetectionResult }) {
   const { t } = useTranslation();
   const { watermark, c2pa, classifier, sourceModel, textCheck, screenRecapture, metadata } = result;
 
-  /** The row of a check ZeroGPT did not run (or sent broken). */
-  const notChecked = (key: string, icon: IconName, title: string): Signal => ({
-    key,
-    icon,
-    title,
-    detail: t('report.image.notChecked'),
-    value: t('report.image.notCheckedValue'),
-    tone: 'neutral',
-  });
   /** The row of a check that ran and found nothing. */
   const nothingFound = (key: string, icon: IconName, title: string, detail: string): Signal => ({
     key,
@@ -59,9 +50,10 @@ export function ImageSignals({ result }: { result: ImageDetectionResult }) {
   const screenTitle = t('report.image.screen');
   const metadataTitle = t('report.image.metadata');
 
-  const signals: Signal[] = [
+  // A check ZeroGPT sent nothing for (did not run, or sent it broken) gets no row.
+  const signals = [
     !watermark
-      ? notChecked('watermark', 'watermark', watermarkTitle)
+      ? null
       : watermark.found
         ? {
             key: 'watermark',
@@ -73,7 +65,7 @@ export function ImageSignals({ result }: { result: ImageDetectionResult }) {
           }
         : nothingFound('watermark', 'watermark', watermarkTitle, t('report.image.watermarkNone')),
     !c2pa
-      ? notChecked('c2pa', 'seal', c2paTitle)
+      ? null
       : c2pa.found
         ? {
             key: 'c2pa',
@@ -87,7 +79,7 @@ export function ImageSignals({ result }: { result: ImageDetectionResult }) {
           }
         : nothingFound('c2pa', 'seal', c2paTitle, t('report.image.c2paNone')),
     !classifier
-      ? notChecked('classifier', 'cpu', classifierTitle)
+      ? null
       : {
           key: 'classifier',
           icon: 'cpu',
@@ -97,7 +89,7 @@ export function ImageSignals({ result }: { result: ImageDetectionResult }) {
           tone: classifier.aiGenerated ? 'ai' : 'human',
         },
     !sourceModel
-      ? notChecked('source', 'sparkles', sourceTitle)
+      ? null
       : {
           key: 'source',
           icon: 'sparkles',
@@ -107,7 +99,7 @@ export function ImageSignals({ result }: { result: ImageDetectionResult }) {
           tone: 'ai',
         },
     !textCheck
-      ? notChecked('text', 'lettering', textTitle)
+      ? null
       : textCheck.aiDetected
         ? {
             key: 'text',
@@ -119,7 +111,7 @@ export function ImageSignals({ result }: { result: ImageDetectionResult }) {
           }
         : nothingFound('text', 'lettering', textTitle, t('report.image.textCheckNone')),
     !screenRecapture
-      ? notChecked('screen', 'display', screenTitle)
+      ? null
       : screenRecapture.detected
         ? {
             key: 'screen',
@@ -132,7 +124,7 @@ export function ImageSignals({ result }: { result: ImageDetectionResult }) {
         : nothingFound('screen', 'display', screenTitle, t('report.image.screenNone')),
     // We have not seen what ZeroGPT writes for a real camera yet, so a found label stays neutral.
     !metadata
-      ? notChecked('metadata', 'camera', metadataTitle)
+      ? null
       : metadata.found
         ? {
             key: 'metadata',
@@ -143,7 +135,7 @@ export function ImageSignals({ result }: { result: ImageDetectionResult }) {
             tone: 'neutral',
           }
         : nothingFound('metadata', 'camera', metadataTitle, t('report.image.metadataNone')),
-  ];
+  ].filter((signal): signal is Signal => signal !== null);
 
   return (
     <GroupedList>

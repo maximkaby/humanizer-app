@@ -11,10 +11,11 @@ when a check did not run.
 
 ## Decisions
 
-- **The user's:** one "Signals" list of seven rows (watermark, C2PA, detector, generator, text
-  in the image, screen photo, camera data), each in one of four states: AI sign (red), photo
-  sign (green), not found (grey "No"), not checked (grey "—"). A note under the list; when
-  ZeroGPT stopped early, the note says at which step.
+- **The user's:** one "Signals" list of up to seven rows (watermark, C2PA, detector, generator,
+  text in the image, screen photo, camera data), each an AI sign (red), a photo sign (green) or
+  not found (grey "No"). A check ZeroGPT sent nothing for gets no row (changed 2026-12-12 from a
+  grey "not checked" row). A note under the list; when ZeroGPT stopped early, the note says at
+  which step.
 - **Mine — the server sends facts, the app picks colours.** A field ZeroGPT did not send (or
   sent as null or of the wrong type) is left out of our answer = "not checked". A check that ran
   and found nothing is `{ found: false }`.
