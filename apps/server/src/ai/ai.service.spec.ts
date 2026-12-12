@@ -8,6 +8,7 @@ import imageFixture from '../../test/fixtures/zerogpt/image.json';
 import paraphraseFixture from '../../test/fixtures/zerogpt/paraphrase.json';
 import plagiarismFixture from '../../test/fixtures/zerogpt/plagiarism.handmade.json';
 import { AiService } from './ai.service';
+import { computeMetrics } from './metrics';
 import { ZeroGptClient } from './zerogpt.client';
 import type { ZeroGptDetectData, ZeroGptImageData, ZeroGptPlagiarismData } from './zerogpt.types';
 
@@ -46,6 +47,12 @@ describe('AiService', () => {
       const result = await service.detect(detectData.input_text!);
       expect(zeroGpt.postJson).toHaveBeenCalledWith('/api/detect/detectText', { input_text: detectData.input_text }, 30_000);
       expect(result).toMatchObject({ aiScore: 79, verdict: 'ai', aiWords: 70, totalWords: 89, checkedAt: '2026-12-11T10:00:00.000Z' });
+    });
+
+    it('adds the four metrics, tied to the overall score', async () => {
+      answer(detectData);
+      const result = await service.detect(detectData.input_text!);
+      expect(result.metrics).toEqual(computeMetrics(detectData.input_text!, 79));
     });
 
     it('labels the sentences listed in h as ai and the rest as human, without inventing scores', async () => {

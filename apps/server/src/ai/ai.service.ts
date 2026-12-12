@@ -14,6 +14,7 @@ import { ConfigService } from '@nestjs/config';
 import { ApiError } from '../common/api-error';
 import { countWords, decodeEntities, findSentenceRanges, isUrlOnDomains, splitSentences, toNumber } from '../common/utils';
 import type { AppConfig } from '../config/app-config';
+import { computeMetrics } from './metrics';
 import { ZeroGptClient } from './zerogpt.client';
 import { READABILITY_TO_ZEROGPT, TONE_FOR_READABILITY, ZEROGPT_PATHS, ZEROGPT_TIMEOUTS } from './zerogpt.constants';
 import type {
@@ -95,6 +96,7 @@ export class AiService {
       totalWords: data.textWords ?? countWords(text),
       sentences,
       checkedAt: new Date().toISOString(),
+      metrics: computeMetrics(text, aiScore),
     };
   }
 

@@ -1,4 +1,4 @@
-import type { AiClient, DetectionSentence, PlagiarismSource, Readability, TextRange } from './types';
+import type { AiClient, DetectionMetrics, DetectionSentence, PlagiarismSource, Readability, TextRange } from './types';
 import { verdictFromScore } from '@humanizer/contract';
 
 // Stub: answers with fake data after a delay, like a real server.
@@ -24,6 +24,22 @@ function hashScore(text: string): number {
   // Skew towards high values: most texts people check are AI-written.
   const r = (h >>> 0) / 0xffffffff;
   return Math.round(100 * Math.sqrt(r));
+}
+
+/**
+ * Made-up Detailed Scores near the overall score (±8, stable per seed), so the report's
+ * bars differ without the server. The real ones come from /v1/detect.
+ */
+export function mockMetrics(aiScore: number, seed: string): DetectionMetrics {
+  const near = (key: keyof DetectionMetrics) =>
+    Math.max(0, Math.min(100, aiScore + (hashScore(`${key}:${seed}`) % 17) - 8));
+  return {
+    writingStyle: near('writingStyle'),
+    vocabulary: near('vocabulary'),
+    sentenceStructure: near('sentenceStructure'),
+    perplexity: near('perplexity'),
+    burstiness: near('burstiness'),
+  };
 }
 
 type Swap = [RegExp, string];
@@ -124,6 +140,7 @@ export const mockAiClient: AiClient = {
       totalWords,
       sentences,
       checkedAt: new Date().toISOString(),
+      metrics: mockMetrics(aiScore, text),
     };
   },
 

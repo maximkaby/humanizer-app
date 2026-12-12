@@ -26,6 +26,16 @@ export type DetectionSentence = {
   score?: number;
 };
 
+/** Detailed Scores computed on our server from the text. Each 0–100, 100 = looks like AI. */
+export type DetectionMetrics = {
+  writingStyle: number;
+  vocabulary: number;
+  sentenceStructure: number;
+  /** Placeholder until HUM-31: a stable value from the text, not a real perplexity */
+  perplexity: number;
+  burstiness: number;
+};
+
 /** Shape of `POST /v1/detect` (docs/PLAN.md, part 1), in camelCase. */
 export type DetectionResult = {
   /** 0–100, probability that the whole text was written by AI */
@@ -37,6 +47,8 @@ export type DetectionResult = {
   sentences: DetectionSentence[];
   /** ISO 8601 time of the check */
   checkedAt: string;
+  /** Detailed Scores, computed on our server from the text (ZeroGPT has none) */
+  metrics: DetectionMetrics;
   /** "In-Depth Analysis" paragraph. Comes from a separate `analyze` call, so it may be missing. */
   analysis?: string;
 };

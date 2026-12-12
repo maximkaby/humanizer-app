@@ -1,13 +1,14 @@
 import { Image } from 'react-native';
 
-import type { DetailedScoreValues } from '@/features/detector/detailedScores';
 import {
   verdictFromScore,
+  type DetectionMetrics,
   type DetectionResult,
   type ImageDetectionResult,
   type ImageInput,
   type PlagiarismSource,
 } from '@/lib/ai';
+import { mockMetrics } from '@/lib/ai/mock';
 
 import type { HistoryItem } from './historySlice';
 
@@ -24,12 +25,13 @@ type MockScan = {
   sentences: [string, number][];
   /** Overall score as the server returns it. Omit to use the word-weighted average. */
   aiScore?: number;
-  detailedScores?: DetailedScoreValues;
+  /** Detailed Scores; omit to make them up near the overall score. */
+  metrics?: DetectionMetrics;
   /** Omit to see the loading state: the report requests it on open. */
   analysis?: string;
 };
 
-function scan({ id, createdAt, sentences, aiScore, detailedScores, analysis }: MockScan): HistoryItem {
+function scan({ id, createdAt, sentences, aiScore, metrics, analysis }: MockScan): HistoryItem {
   const items = sentences.map(([text, score]) => ({ text, score, label: verdictFromScore(score) }));
   const totalWords = items.reduce((n, s) => n + countWords(s.text), 0);
   const score =
@@ -42,6 +44,7 @@ function scan({ id, createdAt, sentences, aiScore, detailedScores, analysis }: M
     totalWords,
     sentences: items,
     checkedAt: new Date(createdAt).toISOString(),
+    metrics: metrics ?? mockMetrics(score, id),
     analysis,
   };
 
@@ -52,7 +55,6 @@ function scan({ id, createdAt, sentences, aiScore, detailedScores, analysis }: M
     output: `${score}% AI`,
     aiScore: score,
     detection,
-    detailedScores,
     createdAt,
   };
 }
@@ -223,7 +225,7 @@ export const MOCK_HISTORY: HistoryItem[] = [
     id: 'mock-ai',
     createdAt: new Date(2026, 11, 9, 18, 11).getTime(),
     aiScore: 100,
-    detailedScores: {
+    metrics: {
       writingStyle: 98,
       vocabulary: 95,
       sentenceStructure: 92,

@@ -11,6 +11,7 @@ describe('POST /v1/detect', () => {
     totalWords: 2,
     sentences: [{ text: 'Hello there.', label: 'ai' }],
     checkedAt: '2026-12-11T10:00:00.000Z',
+    metrics: { writingStyle: 60, vocabulary: 80, sentenceStructure: 70, perplexity: 85, burstiness: 90 },
   };
   const setup = async (maxCharacters = '10000') => {
     const detect = vi.fn(async () => result);
