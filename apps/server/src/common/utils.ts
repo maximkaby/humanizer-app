@@ -14,8 +14,41 @@ export function decodeEntities(value: string): string {
   });
 }
 
-/** A number from a value that may come as a numeric string; anything else is 0. */
-export const toNumber = (value: number | string | undefined) => (Number.isFinite(Number(value)) ? Number(value) : 0);
+// Readers for another company's JSON (ZeroGPT): any field may be missing, null or of another
+// type, so each one returns undefined (or an empty value) instead of throwing.
+
+/** A finite number from a number or a numeric string; undefined for anything else. */
+export function readNumber(value: unknown): number | undefined {
+  if (typeof value === 'string' && !value.trim()) return undefined;
+  if (typeof value !== 'number' && typeof value !== 'string') return undefined;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : undefined;
+}
+
+/** Like `readNumber`, but 0 when there is no number. */
+export const toNumber = (value: unknown) => readNumber(value) ?? 0;
+
+export const readString = (value: unknown) => (typeof value === 'string' ? value : undefined);
+
+/** The strings of an array; [] when it is not an array. */
+export const readStrings = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+
+/** A plain object; {} for null, arrays and anything else. */
+export const readObject = (value: unknown): Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+
+/** The objects of an array; [] when it is not an array. */
+export const readObjects = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value) ? value.filter((item) => readObject(item) === item).map(readObject) : [];
+
+/** ZeroGPT's `[label, score]` signal pairs; undefined unless both parts are there. */
+export function readLabelScore(value: unknown): { label: string; confidence: number } | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const label = readString(value[0]);
+  const confidence = readNumber(value[1]);
+  return label !== undefined && confidence !== undefined ? { label, confidence } : undefined;
+}
 
 /** True when the URL's host is one of the domains or a subdomain of one; an unparsable URL counts as a match. */
 export function isUrlOnDomains(url: string, domains: string[]): boolean {

@@ -44,14 +44,18 @@ export function ImageSignals({ result }: { result: ImageDetectionResult }) {
           value: t('report.image.none'),
           tone: 'neutral',
         },
-    {
-      key: 'classifier',
-      icon: 'cpu',
-      title: t('report.image.classifier'),
-      detail: t(classifier.aiGenerated ? 'report.image.classifierAi' : 'report.image.classifierHuman'),
-      value: percent(classifier.confidence),
-      tone: classifier.aiGenerated ? 'ai' : 'human',
-    },
+    ...(classifier
+      ? [
+          {
+            key: 'classifier',
+            icon: 'cpu',
+            title: t('report.image.classifier'),
+            detail: t(classifier.aiGenerated ? 'report.image.classifierAi' : 'report.image.classifierHuman'),
+            value: percent(classifier.confidence),
+            tone: classifier.aiGenerated ? 'ai' : 'human',
+          } satisfies Signal,
+        ]
+      : []),
     ...(sourceModel
       ? [
           {

@@ -1,4 +1,5 @@
 import type { ApiErrorBody, ApiErrorCode } from '@humanizer/contract';
+import { File } from 'expo-file-system';
 
 import { mockAiClient } from './mock';
 import type { AiClient, ImageInput } from './types';
@@ -50,8 +51,9 @@ export function createHttpAiClient(baseUrl: string): AiClient {
 
   function imageForm(image: ImageInput): FormData {
     const form = new FormData();
-    // React Native's FormData uploads a local file from { uri, name, type }.
-    form.append('file', { uri: image.uri, name: image.name, type: image.mimeType ?? 'image/jpeg' } as unknown as Blob);
+    // The global fetch is expo/fetch (Expo SDK 58), which can't upload React Native's
+    // { uri, name, type } object. An expo-file-system File gives it the bytes, name and type.
+    form.append('file', new File(image.uri));
     return form;
   }
 

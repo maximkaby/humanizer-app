@@ -70,8 +70,8 @@ export type ImageDetectionResult = {
   verdict: DetectionLabel;
   /** Invisible AI watermark, e.g. "OpenAI GPT-Image-2 SynthID" (`synthid`). Missing when none was found. */
   watermark?: ImageSignal;
-  /** Classifier verdict (`ml_model`): AI or real, with its confidence */
-  classifier: { aiGenerated: boolean; confidence: number };
+  /** Classifier verdict (`ml_model`): AI or real, with its confidence. Missing when ZeroGPT sends none. */
+  classifier?: { aiGenerated: boolean; confidence: number };
   /** Likely generator, e.g. "GPT Image" (`source_model`) */
   sourceModel?: ImageSignal;
   /** Camera EXIF / XMP data was found in the file (`metadata`) */
