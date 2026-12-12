@@ -31,12 +31,8 @@ export default function ReportScreen() {
   const item = useAppSelector((s) => s.history.items.find((i) => i.id === id));
   const result = item?.detection;
 
-  const fixedScores = item?.detailedScores;
   const aiSentences = result ? result.sentences.filter((x) => x.label === 'ai').length : 0;
-  const detailed = useMemo(
-    () => (result ? getDetailedScores(result, fixedScores) : []),
-    [result, fixedScores],
-  );
+  const detailed = useMemo(() => (result ? getDetailedScores(result) : []), [result]);
 
   // In-Depth Analysis is a separate request: load it once and keep it in history.
   const { run: runAnalyze, loading: analyzing, error: analyzeError } = useAsyncAction(ai.analyze);

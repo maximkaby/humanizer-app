@@ -1,6 +1,5 @@
 import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit';
 
-import type { DetailedScoreValues } from '@/features/detector/detailedScores';
 import type { DetectionResult, ImageDetectionResult, ImageInput, PlagiarismResult } from '@/lib/ai';
 
 import { MOCK_HISTORY } from './mockHistory';
@@ -16,8 +15,6 @@ export type HistoryItem = {
   aiScore?: number;
   /** Detector only: full result, so the report can be reopened */
   detection?: DetectionResult;
-  /** Detector only: Detailed Scores, if already computed */
-  detailedScores?: DetailedScoreValues;
   /** Image check only: the picked file (a local uri) */
   image?: ImageInput;
   /** Image check only: full result, so the report can be reopened */
