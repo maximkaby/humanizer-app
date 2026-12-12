@@ -41,6 +41,8 @@ const ICONS = {
   cpu: { ios: 'cpu', android: 'memory' },
   camera: { ios: 'camera', android: 'photo_camera' },
   seal: { ios: 'checkmark.seal', android: 'verified' },
+  lettering: { ios: 'textformat', android: 'title' },
+  display: { ios: 'display', android: 'desktop_windows' },
 } as const satisfies Record<string, Extract<SymbolViewProps['name'], object>>;
 
 export type IconName = keyof typeof ICONS;

@@ -7,8 +7,8 @@ const result: ImageDetectionResult = {
   aiScore: 97,
   verdict: 'ai',
   classifier: { aiGenerated: true, confidence: 97 },
-  hasCameraMetadata: false,
-  c2pa: 'absent',
+  c2pa: { found: false },
+  metadata: { found: false },
   checkedAt: '2026-12-11T10:00:00.000Z',
 };
 

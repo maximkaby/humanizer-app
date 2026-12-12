@@ -171,7 +171,11 @@ export class AiService {
     };
   }
 
-  /** Only facts ZeroGPT returns; the In-Depth Analysis is a separate call. */
+  /**
+   * Only facts ZeroGPT returns; the In-Depth Analysis is a separate call. A check whose field is
+   * missing, null or of another type is left out: ZeroGPT did not run it (it stops early once a
+   * signature or watermark answers) or sent it broken.
+   */
   async detectImage(image: UploadedImage): Promise<ImageDetectionResult> {
     const form = new FormData();
     form.append('file', new Blob([new Uint8Array(image.data)], { type: image.mimeType }), image.filename);
@@ -179,26 +183,42 @@ export class AiService {
 
     const aiScore = Math.round(this.requiredScore(data.result));
     const details = readObject(data.result_details);
-    const watermark = readLabelScore(details.synthid);
+    const synthId = readLabelScore(details.synthid);
     const classifier = readLabelScore(details.ml_model);
     const sourceModel = readObject(details.source_model);
     const sourceLabel = readString(sourceModel.label);
     const sourceConfidence = readNumber(sourceModel.confidence);
+    const ocr = readLabelScore(details.ocr);
+    const screenWarning = readObjects(details.warnings).find((warning) => warning.type === 'screen_recapture');
     const metadataLabel = readString(Array.isArray(details.metadata) ? details.metadata[0] : details.metadata);
-    const c2paStatus = readString(readObject(details.c2pa).status);
+    const c2pa = Array.isArray(details.c2pa) ? undefined : details.c2pa;
+    const c2paStatus = readString(readObject(c2pa).status);
+    const c2paIssuer = readString(readObject(c2pa).issuer);
+    const detectionStep = readNumber(details.detection_step);
 
     return {
       aiScore,
       verdict: verdictFromScore(aiScore),
-      ...(watermark && watermark.label && watermark.confidence > 0 ? { watermark } : {}),
-      ...(classifier
-        ? { classifier: { aiGenerated: classifier.label === 'AI Generated', confidence: classifier.confidence } }
-        : {}),
-      ...(sourceLabel && sourceConfidence !== undefined
-        ? { sourceModel: { label: sourceLabel, confidence: sourceConfidence } }
-        : {}),
-      hasCameraMetadata: !!metadataLabel && metadataLabel !== NO_CAMERA_METADATA,
-      c2pa: !c2paStatus || c2paStatus.toLowerCase() === 'absent' ? 'absent' : 'present',
+      ...(synthId && {
+        watermark:
+          synthId.confidence > 0 && synthId.label
+            ? { found: true, label: synthId.label, confidence: synthId.confidence }
+            : { found: false },
+      }),
+      ...(c2paStatus && {
+        c2pa:
+          c2paStatus.toLowerCase() === 'absent' ? { found: false } : { found: true, ...(c2paIssuer && { issuer: c2paIssuer }) },
+      }),
+      ...(classifier && {
+        classifier: { aiGenerated: classifier.label === 'AI Generated', confidence: classifier.confidence },
+      }),
+      ...(sourceLabel && sourceConfidence !== undefined && { sourceModel: { label: sourceLabel, confidence: sourceConfidence } }),
+      ...(ocr && { textCheck: { aiDetected: ocr.confidence > 0, confidence: ocr.confidence } }),
+      ...(screenWarning && { screenRecapture: { detected: readObject(screenWarning.metrics).is_screen === true } }),
+      ...(metadataLabel && {
+        metadata: metadataLabel === NO_CAMERA_METADATA ? { found: false } : { found: true, label: metadataLabel },
+      }),
+      ...(detectionStep !== undefined && { detectionStep }),
       checkedAt: new Date().toISOString(),
     };
   }

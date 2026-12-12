@@ -115,7 +115,9 @@ export function ImageReportScreen({ item }: Props) {
         <SectionHeader title={t('report.image.signals')} />
         <ImageSignals result={result} />
         <AppText color={Colors.textSecondary} style={styles.note}>
-          {t('report.image.signalsNote')}
+          {result.detectionStep !== undefined && result.detectionStep < 3
+            ? t('report.image.stoppedEarly', { step: result.detectionStep })
+            : t('report.image.signalsNote')}
         </AppText>
 
         <SectionHeader title={t('report.inDepthAnalysis')} />

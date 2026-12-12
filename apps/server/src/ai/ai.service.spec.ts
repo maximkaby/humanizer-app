@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import detectFixture from '../../test/fixtures/zerogpt/detect.json';
 import humanizeFixture from '../../test/fixtures/zerogpt/humanize.json';
 import imageFixture from '../../test/fixtures/zerogpt/image.json';
+import imageSynthIdFixture from '../../test/fixtures/zerogpt/image-synthid.json';
 import paraphraseFixture from '../../test/fixtures/zerogpt/paraphrase.json';
 import plagiarismFixture from '../../test/fixtures/zerogpt/plagiarism.handmade.json';
 import { AiService } from './ai.service';
@@ -14,6 +15,7 @@ import { ZeroGptClient } from './zerogpt.client';
 // Recorded answers, typed as their JSON: the service itself reads them as `unknown`.
 const detectData = detectFixture.body.data;
 const imageData = imageFixture.body.data;
+const imageSynthIdData = imageSynthIdFixture.body.data;
 const plagiarismData = plagiarismFixture.data;
 
 describe('AiService', () => {
@@ -187,68 +189,76 @@ describe('AiService', () => {
 
   describe('detectImage', () => {
     const image = { data: Buffer.from([1, 2, 3]), filename: 'a.png', mimeType: 'image/png' };
+    const withDetails = (details: Record<string, unknown>) => ({
+      ...imageData,
+      result_details: { ...imageData.result_details, ...details },
+    });
 
-    it('reads a recorded answer with no watermark', async () => {
+    it('reads a recorded answer with every check run and no watermark', async () => {
       answer(imageData);
       expect(await service.detectImage(image)).toEqual({
         aiScore: 97,
         verdict: 'ai',
+        watermark: { found: false },
+        c2pa: { found: false },
         classifier: { aiGenerated: true, confidence: 97.119140625 },
         sourceModel: { label: 'Seedream', confidence: 75.0552773475647 },
-        hasCameraMetadata: false,
-        c2pa: 'absent',
+        textCheck: { aiDetected: false, confidence: 0 },
+        screenRecapture: { detected: false },
+        metadata: { found: false },
+        detectionStep: 3,
         checkedAt: '2026-12-11T10:00:00.000Z',
       });
       expect(zeroGpt.postForm).toHaveBeenCalledWith('/api/image/aiImageDetect', expect.any(FormData), 60_000);
     });
 
-    it('reads a SynthID watermark, camera metadata and a C2PA signature', async () => {
-      answer({
-        ...imageData,
-        result: 12,
-        result_details: {
-          ...imageData.result_details,
-          synthid: ['OpenAI GPT-Image-2 SynthID', 99.99],
-          ml_model: ['Real', 88],
-          metadata: ['Camera: Apple iPhone 15', 'Make, Model'],
-          c2pa: { issuer: 'OpenAI', status: 'Present' },
-          source_model: null,
-        },
-      });
+    it('reads a recorded answer with an OpenAI SynthID watermark', async () => {
+      answer(imageSynthIdData);
       const result = await service.detectImage(image);
-      expect(result.watermark).toEqual({ label: 'OpenAI GPT-Image-2 SynthID', confidence: 99.99 });
-      expect(result.classifier).toEqual({ aiGenerated: false, confidence: 88 });
-      expect(result.hasCameraMetadata).toBe(true);
-      expect(result.c2pa).toBe('present');
-      expect(result.verdict).toBe('human');
-      expect(result).not.toHaveProperty('sourceModel');
+      expect(result.watermark).toEqual({ found: true, label: 'OpenAI GPT-Image-2 SynthID', confidence: 99.99973773956299 });
+      expect(result.sourceModel).toEqual({ label: 'GPT Image', confidence: 97.77138829231262 });
+      expect(result.aiScore).toBe(99);
     });
 
-    it('keeps the score when the details are missing or of the wrong type', async () => {
-      answer({ result: 64, result_details: null });
-      expect(await service.detectImage(image)).toEqual({
-        aiScore: 64,
-        verdict: 'mixed',
-        hasCameraMetadata: false,
-        c2pa: 'absent',
-        checkedAt: '2026-12-11T10:00:00.000Z',
-      });
-      answer({ result: 64, result_details: { synthid: 'x', ml_model: [null], source_model: 'abc', metadata: 5, c2pa: [] } });
+    it('reads a C2PA signer, camera metadata, AI text and a screen photo', async () => {
+      answer(
+        withDetails({
+          c2pa: { issuer: 'OpenAI', status: 'Present' },
+          metadata: ['Camera: Apple iPhone 15', 'Make, Model'],
+          ocr: ['OCR detected AI text', 81],
+          warnings: [{ type: 'screen_recapture', label: 'Screen', metrics: { is_screen: true }, confidence: 90 }],
+        }),
+      );
       const result = await service.detectImage(image);
-      expect(Object.keys(result).sort()).toEqual(['aiScore', 'c2pa', 'checkedAt', 'hasCameraMetadata', 'verdict']);
+      expect(result.c2pa).toEqual({ found: true, issuer: 'OpenAI' });
+      expect(result.metadata).toEqual({ found: true, label: 'Camera: Apple iPhone 15' });
+      expect(result.textCheck).toEqual({ aiDetected: true, confidence: 81 });
+      expect(result.screenRecapture).toEqual({ detected: true });
+    });
+
+    // Seen live on 2026-12-12 with a 2 MB PNG: ZeroGPT sent ml_model: null.
+    it('leaves out every check ZeroGPT did not run', async () => {
+      answer(withDetails({ ml_model: null, source_model: null, ocr: null, warnings: null, detection_step: 1 }));
+      const result = await service.detectImage(image);
+      ['classifier', 'sourceModel', 'textCheck', 'screenRecapture'].forEach((field) =>
+        expect(result).not.toHaveProperty(field),
+      );
+      expect(result.detectionStep).toBe(1);
+    });
+
+    it('keeps only the score when the details are missing or of the wrong type', async () => {
+      answer({ result: 64, result_details: null });
+      expect(await service.detectImage(image)).toEqual({ aiScore: 64, verdict: 'mixed', checkedAt: '2026-12-11T10:00:00.000Z' });
+      answer({
+        result: 64,
+        result_details: { synthid: 'x', ml_model: [null], source_model: 'abc', metadata: 5, c2pa: [], ocr: {}, warnings: 'w', detection_step: 'n/a' },
+      });
+      expect(Object.keys(await service.detectImage(image)).sort()).toEqual(['aiScore', 'checkedAt', 'verdict']);
     });
 
     it('answers 502 when ZeroGPT sends no image score', async () => {
       answer({ result_details: imageData.result_details });
       await expect(service.detectImage(image)).rejects.toMatchObject({ code: 'provider_error' });
-    });
-
-    // Seen live on 2026-12-12 with a 2 MB PNG: ZeroGPT sent ml_model: null.
-    it('leaves out the classifier when ZeroGPT sends no ml_model', async () => {
-      answer({ ...imageData, result_details: { ...imageData.result_details, ml_model: null } });
-      const result = await service.detectImage(image);
-      expect(result).not.toHaveProperty('classifier');
-      expect(result.aiScore).toBe(97);
     });
   });
 });
