@@ -1,10 +1,11 @@
 import {
   type DetectionResult,
   type DetectionSentence,
+  type HumanizeInput,
   type ImageDetectionResult,
+  type ParaphraseInput,
   type PlagiarismResult,
   type PlagiarismSource,
-  type RewriteInput,
   type TextResult,
   verdictFromScore,
 } from '@humanizer/contract';
@@ -29,7 +30,14 @@ import {
 import type { AppConfig } from '../config/app-config';
 import { computeMetrics } from './metrics';
 import { ZeroGptClient } from './zerogpt.client';
-import { READABILITY_TO_ZEROGPT, TONE_FOR_READABILITY, ZEROGPT_PATHS, ZEROGPT_TIMEOUTS } from './zerogpt.constants';
+import {
+  PURPOSE_TO_ZEROGPT,
+  READABILITY_TO_ZEROGPT,
+  STRENGTH_TO_ZEROGPT,
+  TONE_TO_ZEROGPT,
+  ZEROGPT_PATHS,
+  ZEROGPT_TIMEOUTS,
+} from './zerogpt.constants';
 import type {
   ZeroGptDetectData,
   ZeroGptHumanizeData,
@@ -114,7 +122,7 @@ export class AiService {
   }
 
   /** v11sr is Undetectable's strongest model for English. */
-  async humanize({ text, readability }: RewriteInput): Promise<TextResult> {
+  async humanize({ text, readability, purpose, strength }: HumanizeInput): Promise<TextResult> {
     const data = await this.zeroGpt.postJson<ZeroGptHumanizeData>(
       ZEROGPT_PATHS.humanize,
       {
@@ -122,18 +130,18 @@ export class AiService {
         skipRealtime: 1,
         humanizerModel: 'v11sr',
         humanizerReadability: READABILITY_TO_ZEROGPT[readability],
-        humanizerPurpose: 'General Writing',
-        humanizerStrength: 'Balanced',
+        humanizerPurpose: PURPOSE_TO_ZEROGPT[purpose],
+        humanizerStrength: STRENGTH_TO_ZEROGPT[strength],
       },
       ZEROGPT_TIMEOUTS.rewrite,
     );
     return this.nonEmptyText(data.output);
   }
 
-  async paraphrase({ text, readability }: RewriteInput): Promise<TextResult> {
+  async paraphrase({ text, tone }: ParaphraseInput): Promise<TextResult> {
     const data = await this.zeroGpt.postJson<ZeroGptParaphraseData>(
       ZEROGPT_PATHS.paraphrase,
-      { string: text, skipRealtime: 1, tone: TONE_FOR_READABILITY[readability] },
+      { string: text, skipRealtime: 1, tone: TONE_TO_ZEROGPT[tone] },
       ZEROGPT_TIMEOUTS.rewrite,
     );
     return this.nonEmptyText(data.message);

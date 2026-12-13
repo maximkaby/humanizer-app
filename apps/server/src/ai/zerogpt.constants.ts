@@ -1,3 +1,5 @@
+import type { Purpose, Strength, Tone } from '@humanizer/contract';
+
 /** ZeroGPT Business API paths (checked against live calls on 2026-12-11). */
 export const ZEROGPT_PATHS = {
   detect: '/api/detect/detectText',
@@ -20,17 +22,34 @@ export const ZEROGPT_TIMEOUTS = {
 /** Undetectable's readability values, which ZeroGPT passes through. */
 export const READABILITY_TO_ZEROGPT = {
   highSchool: 'High School',
-  college: 'University',
+  university: 'University',
   doctorate: 'Doctorate',
   journalist: 'Journalist',
   marketing: 'Marketing',
 } as const;
 
-/** ZeroGPT's paraphraser has tones, not levels; the closest tone for each level. */
-export const TONE_FOR_READABILITY = {
-  highSchool: 'Simple',
-  college: 'Standard',
-  doctorate: 'Academic',
-  journalist: 'Formal',
-  marketing: 'Creative',
-} as const;
+export const PURPOSE_TO_ZEROGPT = {
+  generalWriting: 'General Writing',
+  essay: 'Essay',
+  article: 'Article',
+  marketingMaterial: 'Marketing Material',
+} as const satisfies Record<Purpose, string>;
+
+export const STRENGTH_TO_ZEROGPT = {
+  quality: 'Quality',
+  balanced: 'Balanced',
+  moreHuman: 'More Human',
+} as const satisfies Record<Strength, string>;
+
+export const TONE_TO_ZEROGPT = {
+  standard: 'Standard',
+  academic: 'Academic',
+  fluent: 'Fluent',
+  formal: 'Formal',
+  simple: 'Simple',
+  creative: 'Creative',
+  engineer: 'Engineer',
+  doctor: 'Doctor',
+  lawyer: 'Lawyer',
+  teenager: 'Teenager',
+} as const satisfies Record<Tone, string>;

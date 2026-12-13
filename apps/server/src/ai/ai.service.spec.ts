@@ -110,9 +110,9 @@ describe('AiService', () => {
   });
 
   describe('humanize and paraphrase', () => {
-    it('humanizes with v11sr and the ZeroGPT readability for the level', async () => {
+    it('humanizes with v11sr and the ZeroGPT values for level, purpose and strength', async () => {
       answer(humanizeFixture.body.data);
-      const result = await service.humanize({ text: 'Hi.', readability: 'college' });
+      const result = await service.humanize({ text: 'Hi.', readability: 'university', purpose: 'marketingMaterial', strength: 'moreHuman' });
       expect(zeroGpt.postJson).toHaveBeenCalledWith(
         '/api/transform/humanize',
         {
@@ -120,8 +120,8 @@ describe('AiService', () => {
           skipRealtime: 1,
           humanizerModel: 'v11sr',
           humanizerReadability: 'University',
-          humanizerPurpose: 'General Writing',
-          humanizerStrength: 'Balanced',
+          humanizerPurpose: 'Marketing Material',
+          humanizerStrength: 'More Human',
         },
         60_000,
       );
@@ -129,23 +129,21 @@ describe('AiService', () => {
     });
 
     it.each([
-      ['highSchool', 'Simple'],
-      ['college', 'Standard'],
-      ['doctorate', 'Academic'],
-      ['journalist', 'Formal'],
-      ['marketing', 'Creative'],
-    ] as const)('paraphrases %s text with the %s tone', async (readability, tone) => {
+      ['standard', 'Standard'],
+      ['academic', 'Academic'],
+      ['teenager', 'Teenager'],
+    ] as const)('paraphrases with the %s tone as ZeroGPT spells it', async (tone, zeroGptTone) => {
       answer(paraphraseFixture.body.data);
-      const result = await service.paraphrase({ text: 'Hi.', readability });
-      expect(zeroGpt.postJson).toHaveBeenCalledWith('/api/transform/paraphrase', { string: 'Hi.', skipRealtime: 1, tone }, 60_000);
+      const result = await service.paraphrase({ text: 'Hi.', tone });
+      expect(zeroGpt.postJson).toHaveBeenCalledWith('/api/transform/paraphrase', { string: 'Hi.', skipRealtime: 1, tone: zeroGptTone }, 60_000);
       expect(result).toEqual({ text: paraphraseFixture.body.data.message });
     });
 
     it('treats an empty answer as a provider error', async () => {
       answer({ output: '  ' });
-      await expect(service.humanize({ text: 'Hi.', readability: 'college' })).rejects.toMatchObject({ status: 502 });
+      await expect(service.humanize({ text: 'Hi.', readability: 'university', purpose: 'essay', strength: 'quality' })).rejects.toMatchObject({ status: 502 });
       answer({});
-      await expect(service.paraphrase({ text: 'Hi.', readability: 'college' })).rejects.toMatchObject({ status: 502 });
+      await expect(service.paraphrase({ text: 'Hi.', tone: 'formal' })).rejects.toMatchObject({ status: 502 });
     });
   });
 
