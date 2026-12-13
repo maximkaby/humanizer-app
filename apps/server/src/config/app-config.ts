@@ -8,6 +8,7 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().min(1).optional(),
   TRUST_PROXY: z.string().default('false'),
   SPAM_DOMAINS: z.string().default(''),
+  LOG_ZEROGPT_RESPONSES: z.string().default('false'),
 });
 
 export type AppConfig = {
@@ -24,6 +25,11 @@ export type AppConfig = {
   trustProxy: boolean | string;
   /** Plagiarism sources on these hosts (and their subdomains) are dropped. Comma-separated in env. */
   spamDomains: string[];
+  /**
+   * Logs every ZeroGPT answer in full, to see what their API really sends. Local debugging only:
+   * text answers hold the user's text, image answers a link to the uploaded file.
+   */
+  logZeroGptResponses: boolean;
 };
 
 /** Reads and checks the environment. Throws when something required is missing. */
@@ -37,5 +43,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     corsOrigin: parsed.CORS_ORIGIN,
     trustProxy: parsed.TRUST_PROXY === 'true' ? true : parsed.TRUST_PROXY === 'false' ? false : parsed.TRUST_PROXY,
     spamDomains: parsed.SPAM_DOMAINS.split(',').map((domain) => domain.trim().toLowerCase()).filter(Boolean),
+    logZeroGptResponses: parsed.LOG_ZEROGPT_RESPONSES === 'true',
   };
 }

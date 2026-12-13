@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -85,5 +86,33 @@ describe('ZeroGptClient', () => {
     await expect(client.postForm('/img', form, 1000)).resolves.toEqual({ ok: 1 });
     expect(new Headers(fetchMock.mock.calls[0]![1]!.headers).get('content-type')).toBeNull();
     expect(fetchMock.mock.calls[0]![1]!.body).toBe(form);
+  });
+
+  describe('with LOG_ZEROGPT_RESPONSES', () => {
+    it('logs each answer it gets, for local debugging', async () => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          ConfigModule.forRoot({
+            ignoreEnvFile: true,
+            load: [() => ({ zerogptBaseUrl: 'https://zerogpt.test', zerogptApiKey: 'k', logZeroGptResponses: true })],
+          }),
+        ],
+        providers: [ZeroGptClient],
+      }).compile();
+      const loggingClient = moduleRef.get(ZeroGptClient);
+      const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+      fetchMock.mockImplementation(() => json(detectFixture.body));
+      await loggingClient.postJson('/api/detect/detectText', { input_text: 'x' }, 1000);
+      expect(log).toHaveBeenCalledWith(expect.objectContaining({ path: '/api/detect/detectText', data: detectFixture.body.data }));
+      log.mockRestore();
+    });
+
+    it('logs nothing by default', async () => {
+      const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+      fetchMock.mockImplementation(() => json(detectFixture.body));
+      await client.postJson('/api/detect/detectText', { input_text: 'x' }, 1000);
+      expect(log).not.toHaveBeenCalled();
+      log.mockRestore();
+    });
   });
 });
