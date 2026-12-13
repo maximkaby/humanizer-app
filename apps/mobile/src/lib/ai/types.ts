@@ -5,9 +5,10 @@ import type {
   AnalysisResult,
   DetectionResult,
   DetectionSentence,
+  HumanizeInput,
   ImageDetectionResult,
+  ParaphraseInput,
   PlagiarismResult,
-  RewriteInput,
   TextResult,
 } from '@humanizer/contract';
 
@@ -25,7 +26,7 @@ export type ImageInput = {
 };
 
 export interface AiClient {
-  humanize(input: RewriteInput): Promise<TextResult>;
+  humanize(input: HumanizeInput): Promise<TextResult>;
   detect(input: { text: string }): Promise<DetectionResult>;
   /** In-Depth Analysis for a finished detection. */
   analyze(input: {
@@ -33,7 +34,7 @@ export interface AiClient {
     aiScore: number;
     sentences: DetectionSentence[];
   }): Promise<AnalysisResult>;
-  paraphrase(input: RewriteInput): Promise<TextResult>;
+  paraphrase(input: ParaphraseInput): Promise<TextResult>;
   detectImage(input: ImageInput): Promise<ImageDetectionResult>;
   /** In-Depth Analysis for a finished image check: a vision model looks at the image and the signals. */
   analyzeImage(input: { image: ImageInput; result: ImageDetectionResult }): Promise<AnalysisResult>;

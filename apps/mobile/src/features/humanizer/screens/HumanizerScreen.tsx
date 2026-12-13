@@ -9,41 +9,58 @@ import { Colors, Spacing } from '@/constants/theme';
 import { addHistoryItem } from '@/features/history/historySlice';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useTranslation } from '@/hooks/use-translation';
-import { ai, type Readability, type RewriteInput } from '@/lib/ai';
+import {
+  ai,
+  type Purpose,
+  PURPOSES,
+  type Readability,
+  type Strength,
+  STRENGTHS,
+  type Tone,
+  TONES,
+} from '@/lib/ai';
 import { useAppDispatch } from '@/store/hooks';
 
 import { ModeSwitch, type RewriteMode } from '../components/ModeSwitch';
+import { OptionChips } from '../components/OptionChips';
 import { RewriteInputCard } from '../components/RewriteInputCard';
 import { RewriteResult } from '../components/RewriteResult';
 import { WritingLevelChips } from '../components/WritingLevelChips';
 
 const MAX_CHARS = 10_000;
+/** Same minimum as the reference app, for Humanize and Paraphrase. ZeroGPT's humanizer itself rejects under 50. */
+const MIN_CHARS = 250;
 
-const rewrite = ({ mode, ...input }: RewriteInput & { mode: RewriteMode }) =>
-  mode === 'humanize' ? ai.humanize(input) : ai.paraphrase(input);
+// Purpose and Strength stay General Writing and Balanced for now; the pickers come back later.
+const SHOW_PURPOSE_AND_STRENGTH = false;
 
-/** Humanize tab: Humanize / Paraphrase, writing level and the result below. */
+/** Humanize tab: Humanize (writing level) / Paraphrase (tone), each with its own text and result. */
 export default function HumanizerScreen() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const [mode, setMode] = useState<RewriteMode>('humanize');
-  const [text, setText] = useState('');
-  const [readability, setReadability] = useState<Readability>('college');
-  const { run, data, loading, error, reset } = useAsyncAction(rewrite);
+  // Each mode keeps its own text and result, so switching modes loses nothing
+  const [texts, setTexts] = useState<Record<RewriteMode, string>>({ humanize: '', paraphrase: '' });
+  const [readability, setReadability] = useState<Readability>('university');
+  const [purpose, setPurpose] = useState<Purpose>('generalWriting');
+  const [strength, setStrength] = useState<Strength>('balanced');
+  const [tone, setTone] = useState<Tone>('standard');
+  const humanizeAction = useAsyncAction(ai.humanize);
+  const paraphraseAction = useAsyncAction(ai.paraphrase);
 
   const humanize = mode === 'humanize';
-  const canRun = text.trim().length > 0 && text.length <= MAX_CHARS && !loading;
+  const text = texts[mode];
+  const { data, loading, error } = humanize ? humanizeAction : paraphraseAction;
+  const characters = text.trim().length;
+  const canRun = characters >= MIN_CHARS && characters <= MAX_CHARS && !loading;
 
-  const changeMode = (next: RewriteMode) => {
-    if (next === mode) return;
-    // Drops the shown result and any request still running for the old mode
-    reset();
-    setMode(next);
-  };
+  const setText = (next: string) => setTexts((current) => ({ ...current, [mode]: next }));
 
   const submit = async () => {
     Keyboard.dismiss();
-    const result = await run({ mode, text, readability });
+    const result = humanize
+      ? await humanizeAction.run({ text, readability, purpose, strength })
+      : await paraphraseAction.run({ text, tone });
     if (result) {
       dispatch(
         addHistoryItem({ tool: humanize ? 'humanizer' : 'paraphraser', input: text, output: result.text }),
@@ -52,8 +69,14 @@ export default function HumanizerScreen() {
   };
 
   const paste = async () => {
+    // The mode the user tapped Paste in, even if they switch while the clipboard is read
+    const pasteMode = mode;
     const clip = await Clipboard.getStringAsync();
-    if (clip) setText((prev) => (prev ? `${prev}\n${clip}` : clip).slice(0, MAX_CHARS));
+    if (!clip) return;
+    setTexts((current) => {
+      const previous = current[pasteMode];
+      return { ...current, [pasteMode]: (previous ? `${previous}\n${clip}` : clip).slice(0, MAX_CHARS) };
+    });
   };
 
   return (
@@ -64,20 +87,48 @@ export default function HumanizerScreen() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive">
-        <ModeSwitch value={mode} onChange={changeMode} />
+        <ModeSwitch value={mode} onChange={setMode} />
 
         <View style={styles.input}>
           <RewriteInputCard
             value={text}
             onChangeText={setText}
             maxChars={MAX_CHARS}
+            minChars={MIN_CHARS}
             label={t(humanize ? 'tools.humanizer.inputHumanize' : 'tools.humanizer.inputParaphrase')}
             placeholder={t(humanize ? 'tools.humanizer.placeholderHumanize' : 'tools.humanizer.placeholderParaphrase')}
             onPaste={paste}
           />
         </View>
 
-        <WritingLevelChips value={readability} onChange={setReadability} />
+        {humanize ? (
+          <>
+            <WritingLevelChips value={readability} onChange={setReadability} />
+            {SHOW_PURPOSE_AND_STRENGTH && (
+              <>
+                <OptionChips
+                  title={t('tools.humanizer.purpose')}
+                  options={PURPOSES.map((option) => ({ value: option, label: t(`tools.humanizer.purposes.${option}`) }))}
+                  value={purpose}
+                  onChange={setPurpose}
+                />
+                <OptionChips
+                  title={t('tools.humanizer.strength')}
+                  options={STRENGTHS.map((option) => ({ value: option, label: t(`tools.humanizer.strengths.${option}`) }))}
+                  value={strength}
+                  onChange={setStrength}
+                />
+              </>
+            )}
+          </>
+        ) : (
+          <OptionChips
+            title={t('tools.humanizer.tone')}
+            options={TONES.map((option) => ({ value: option, label: t(`tools.humanizer.tones.${option}`) }))}
+            value={tone}
+            onChange={setTone}
+          />
+        )}
 
         <View style={styles.action}>
           <CapsuleButton

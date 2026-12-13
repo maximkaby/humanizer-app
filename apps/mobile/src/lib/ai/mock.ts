@@ -1,4 +1,4 @@
-import type { AiClient, DetectionMetrics, DetectionSentence, PlagiarismSource, Readability, TextRange } from './types';
+import type { AiClient, DetectionMetrics, DetectionSentence, PlagiarismSource, Readability, TextRange, Tone } from './types';
 import { verdictFromScore } from '@humanizer/contract';
 
 // Stub: answers with fake data after a delay, like a real server.
@@ -84,7 +84,7 @@ function rewriteForLevel(sentences: string[], readability: Readability): string 
     case 'journalist':
       out = plain.map(endWithPeriod);
       break;
-    case 'college':
+    case 'university':
       out = sentences.map((s) => applySwaps(s, FORMAL));
       break;
     case 'doctorate':
@@ -105,6 +105,20 @@ const MOCK_SOURCES = [
   { title: 'How Asynchronous Teams Communicate', url: 'https://medium.com/@teamwork/async-communication' },
   { title: 'Productivity and Distributed Teams', url: 'https://www.britannica.com/topic/productivity' },
 ];
+
+// The fake rewrite only knows levels; the closest one for each tone.
+const LEVEL_FOR_TONE: Record<Tone, Readability> = {
+  standard: 'university',
+  academic: 'doctorate',
+  fluent: 'journalist',
+  formal: 'university',
+  simple: 'highSchool',
+  creative: 'marketing',
+  engineer: 'doctorate',
+  doctor: 'doctorate',
+  lawyer: 'doctorate',
+  teenager: 'highSchool',
+};
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const endWithPeriod = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`);
@@ -162,10 +176,10 @@ export const mockAiClient: AiClient = {
     };
   },
 
-  async paraphrase({ text, readability }) {
+  async paraphrase({ text, tone }) {
     await delay(1100);
     // Paraphrase also reorders sentences, so it differs from Humanize
-    return { text: rewriteForLevel(splitSentences(text).reverse(), readability) };
+    return { text: rewriteForLevel(splitSentences(text).reverse(), LEVEL_FOR_TONE[tone]) };
   },
 
   // Shaped like the real ZeroGPT answer for a GPT Image photo (2026-12-12, image-synthid.json):

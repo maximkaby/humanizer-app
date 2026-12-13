@@ -2,14 +2,50 @@
 // exactly these types in camelCase; docs/PLAN.md has the field mapping from ZeroGPT.
 
 /**
- * Writing level for Humanize and Paraphrase. The server maps it to the provider's
+ * Writing level for Humanize. The server maps it to the provider's
  * readability value: High School, University, Doctorate, Journalist, Marketing.
  */
-export type Readability = 'highSchool' | 'college' | 'doctorate' | 'journalist' | 'marketing';
-export const READABILITY_LEVELS: Readability[] = ['highSchool', 'college', 'doctorate', 'journalist', 'marketing'];
+export type Readability = 'highSchool' | 'university' | 'doctorate' | 'journalist' | 'marketing';
+export const READABILITY_LEVELS: Readability[] = ['highSchool', 'university', 'doctorate', 'journalist', 'marketing'];
 
-/** Shape of `POST /v1/humanize` and `POST /v1/paraphrase`. */
-export type RewriteInput = { text: string; readability: Readability };
+/** What the humanized text is for. ZeroGPT documents only these four (2026-12-13). */
+export type Purpose = 'generalWriting' | 'essay' | 'article' | 'marketingMaterial';
+export const PURPOSES: Purpose[] = ['generalWriting', 'essay', 'article', 'marketingMaterial'];
+
+/** How far the humanizer moves from the original: Quality, Balanced, More Human. */
+export type Strength = 'quality' | 'balanced' | 'moreHuman';
+export const STRENGTHS: Strength[] = ['quality', 'balanced', 'moreHuman'];
+
+/** Paraphraser tones, as ZeroGPT lists them. */
+export type Tone =
+  | 'standard'
+  | 'academic'
+  | 'fluent'
+  | 'formal'
+  | 'simple'
+  | 'creative'
+  | 'engineer'
+  | 'doctor'
+  | 'lawyer'
+  | 'teenager';
+export const TONES: Tone[] = [
+  'standard',
+  'academic',
+  'fluent',
+  'formal',
+  'simple',
+  'creative',
+  'engineer',
+  'doctor',
+  'lawyer',
+  'teenager',
+];
+
+/** Shape of `POST /v1/humanize`. */
+export type HumanizeInput = { text: string; readability: Readability; purpose: Purpose; strength: Strength };
+
+/** Shape of `POST /v1/paraphrase`. */
+export type ParaphraseInput = { text: string; tone: Tone };
 
 export type TextResult = { text: string };
 
