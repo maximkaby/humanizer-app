@@ -16,19 +16,28 @@ type Props = {
   /** Defaults to the detector's "Text to analyze"; the Plagiarism tab passes its own */
   label?: string;
   placeholder?: string;
+  /** Red text on the label's row, right side */
+  error?: string;
 };
 
 /** Input block on the Text and Plagiarism tabs: label, text field, counter with clear, PDF and Paste. */
-export function DetectorInputCard({ value, onChangeText, maxChars, onPdf, onPaste, label, placeholder }: Props) {
+export function DetectorInputCard({ value, onChangeText, maxChars, onPdf, onPaste, label, placeholder, error }: Props) {
   const { t } = useTranslation();
   const overLimit = value.length > maxChars;
   const title = label ?? t('tools.detector.inputTitle');
 
   return (
     <View style={styles.card}>
-      <AppText color={Colors.textSecondary} style={styles.label}>
-        {title}
-      </AppText>
+      <View style={styles.row}>
+        <AppText color={Colors.textSecondary} style={styles.label}>
+          {title}
+        </AppText>
+        {error && (
+          <AppText color={Colors.red} style={styles.label}>
+            {error}
+          </AppText>
+        )}
+      </View>
 
       <TextInput
         value={value}
@@ -79,6 +88,7 @@ const styles = StyleSheet.create({
   },
   label: { fontSize: 13, fontWeight: '600' },
   input: { height: 190, padding: 0, color: Colors.text, fontSize: 17, lineHeight: 24 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   counter: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   count: { fontSize: 13, fontVariant: ['tabular-nums'] },

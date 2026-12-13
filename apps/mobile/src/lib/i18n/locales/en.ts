@@ -129,7 +129,7 @@ const en: Translations = {
       action: 'Check Plagiarism',
       checking: 'Checking sources…',
       wait: 'This can take up to a minute.',
-      minWords: 'Enter at least {{count}} words.',
+      moreWordsNeeded: 'Words needed: {{count}}',
       scanSource: 'Plagiarism',
       score: '{{score}}% matched',
       webScan: 'Web-wide scan',
