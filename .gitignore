@@ -48,3 +48,6 @@ apps/mobile/android
 # server
 apps/server/.env
 apps/server/dist/
+
+# Harness: one task's plan, review and report
+.harness/
