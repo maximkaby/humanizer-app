@@ -18,10 +18,12 @@ export class ZeroGptClient {
   private readonly logger = new Logger(ZeroGptClient.name);
   private readonly baseUrl: string;
   private readonly apiKey: string;
+  private readonly logResponses: boolean;
 
   constructor(config: ConfigService<AppConfig, true>) {
     this.baseUrl = config.get('zerogptBaseUrl', { infer: true });
     this.apiKey = config.get('zerogptApiKey', { infer: true });
+    this.logResponses = config.get('logZeroGptResponses', { infer: true }) ?? false;
   }
 
   postJson<T>(path: string, body: unknown, timeoutMilliseconds: number): Promise<T> {
@@ -55,6 +57,7 @@ export class ZeroGptClient {
     if (!response.ok || envelope.success !== true) {
       return this.fail(path, 'error answer', { status: response.status, code: envelope.code, message: envelope.message });
     }
+    if (this.logResponses) this.logger.log({ msg: 'zerogpt answer', path, data: envelope.data });
     return envelope.data as T;
   }
 

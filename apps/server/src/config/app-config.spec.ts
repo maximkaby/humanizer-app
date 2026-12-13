@@ -26,3 +26,10 @@ describe('SPAM_DOMAINS', () => {
     expect(config.spamDomains).toEqual([]);
   });
 });
+
+describe('LOG_ZEROGPT_RESPONSES', () => {
+  it('is off unless set to true', () => {
+    expect(config.logZeroGptResponses).toBe(false);
+    expect(loadConfig({ ZEROGPT_API_KEY: 'k', LOG_ZEROGPT_RESPONSES: 'true' }).logZeroGptResponses).toBe(true);
+  });
+});
