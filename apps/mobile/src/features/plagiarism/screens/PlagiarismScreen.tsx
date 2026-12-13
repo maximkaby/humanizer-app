@@ -31,7 +31,8 @@ export default function PlagiarismScreen() {
   const { run, loading, error, reset } = useAsyncAction(ai.checkPlagiarism);
 
   const words = countWords(text);
-  const tooShort = words > 0 && words < PLAGIARISM_MIN_WORDS;
+  const missingWords = PLAGIARISM_MIN_WORDS - words;
+  const tooShort = words > 0 && missingWords > 0;
   const canCheck = words >= PLAGIARISM_MIN_WORDS && text.length <= MAX_CHARS && !loading;
 
   const check = async () => {
@@ -72,6 +73,7 @@ export default function PlagiarismScreen() {
             maxChars={MAX_CHARS}
             label={t('tools.plagiarism.inputTitle')}
             placeholder={t('tools.plagiarism.placeholder')}
+            error={tooShort ? t('tools.plagiarism.moreWordsNeeded', { count: missingWords }) : undefined}
             onPdf={soon}
             onPaste={paste}
           />
@@ -95,11 +97,6 @@ export default function PlagiarismScreen() {
                   </AppText>
                 </Pressable>
               </View>
-            )}
-            {tooShort && (
-              <AppText color={Colors.textSecondary} style={styles.hint}>
-                {t('tools.plagiarism.minWords', { count: PLAGIARISM_MIN_WORDS })}
-              </AppText>
             )}
             {error != null && <AppText color={Colors.red}>{t('common.error')}</AppText>}
           </View>

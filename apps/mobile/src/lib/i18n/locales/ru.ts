@@ -129,7 +129,7 @@ const ru = {
       action: 'Проверить',
       checking: 'Ищем совпадения…',
       wait: 'Это может занять до минуты.',
-      minWords: 'Нужно не меньше {{count}} слов.',
+      moreWordsNeeded: 'Не хватает слов: {{count}}',
       scanSource: 'Плагиат',
       score: '{{score}}% совпадений',
       webScan: 'Поиск по всему интернету',
