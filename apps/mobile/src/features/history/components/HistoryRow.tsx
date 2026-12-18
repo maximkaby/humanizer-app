@@ -29,7 +29,7 @@ const TOOL_ICONS: Partial<Record<HistoryTool, IconName>> = {
 
 type Props = {
   item: HistoryItem;
-  onPress?: () => void;
+  onPress: () => void;
   last?: boolean;
   /** "17:41" instead of "3 hr ago": the list is already grouped by day */
   clockTime?: boolean;
@@ -82,7 +82,7 @@ export function HistoryRow({ item, onPress, last, clockTime }: Props) {
       leading={leading}
       onPress={onPress}
       last={last}
-      trailing={onPress ? <Icon name="chevronRight" size={14} color={Colors.textMuted} /> : undefined}>
+      trailing={<Icon name="chevronRight" size={14} color={Colors.textMuted} />}>
       <AppText numberOfLines={1} style={styles.title}>
         {item.input.replace(/\s+/g, ' ')}
       </AppText>

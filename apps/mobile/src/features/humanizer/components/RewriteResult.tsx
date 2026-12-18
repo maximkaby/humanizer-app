@@ -8,10 +8,10 @@ import { SectionHeader } from '@/components/ui/grouped-list';
 import { Colors, Spacing } from '@/constants/theme';
 import { useTranslation } from '@/hooks/use-translation';
 
-type Props = { title: string; text: string };
+type Props = { title: string; text: string; canShare?: boolean };
 
-/** Rewritten text in a white block, with Copy and Share below. */
-export function RewriteResult({ title, text }: Props) {
+/** Text in a white block, with Copy and (unless `canShare` is false) Share below. */
+export function RewriteResult({ title, text, canShare = true }: Props) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -47,13 +47,15 @@ export function RewriteResult({ title, text }: Props) {
           onPress={copy}
           style={styles.action}
         />
-        <CapsuleButton
-          variant="surface"
-          icon="upload"
-          title={t('tools.humanizer.share')}
-          onPress={share}
-          style={styles.action}
-        />
+        {canShare && (
+          <CapsuleButton
+            variant="surface"
+            icon="upload"
+            title={t('tools.humanizer.share')}
+            onPress={share}
+            style={styles.action}
+          />
+        )}
       </View>
     </>
   );
