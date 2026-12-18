@@ -12,6 +12,7 @@ import { Colors, Spacing } from '@/constants/theme';
 import { InDepthAnalysis } from '@/features/detector/components/report/InDepthAnalysis';
 import { REPORT_TOOLBAR_HEIGHT, ReportToolbar } from '@/features/detector/components/report/ReportToolbar';
 import { ZONE_COLORS, ZONE_VERDICTS } from '@/features/detector/score';
+import { deleteHistoryImage } from '@/features/history/historyImages';
 import { removeHistoryItem, setImageAnalysis, type HistoryItem } from '@/features/history/historySlice';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useComingSoon } from '@/hooks/use-coming-soon';
@@ -67,6 +68,7 @@ export function ImageReportScreen({ item }: Props) {
         onPress: () => {
           router.back();
           dispatch(removeHistoryItem(item.id));
+          deleteHistoryImage(image);
         },
       },
     ]);

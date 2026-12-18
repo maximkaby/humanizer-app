@@ -84,14 +84,13 @@ export default function HistoryScreen() {
       // Each day is one grouped block: rounded corners on its first and last row only
       renderItem={({ item, index, section }) => {
         const last = index === section.data.length - 1;
-        const opensReport = item.detection || item.imageDetection || item.plagiarism;
         return (
           <View style={[styles.cell, index === 0 && styles.first, last && styles.lastCell]}>
             <HistoryRow
               item={item}
               last={last}
               clockTime
-              onPress={opensReport ? () => router.push(`/report/${item.id}`) : undefined}
+              onPress={() => router.push(`/report/${item.id}`)}
             />
           </View>
         );

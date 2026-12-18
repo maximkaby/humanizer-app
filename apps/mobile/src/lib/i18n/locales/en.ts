@@ -83,6 +83,14 @@ const en: Translations = {
       resultHumanized: 'Humanized',
       resultParaphrased: 'Paraphrased',
       share: 'Share',
+      saved: {
+        titleHumanized: 'Humanized text',
+        titleParaphrased: 'Paraphrased text',
+        result: 'Result',
+        original: 'Original',
+        deleteTitle: 'Delete this text?',
+        deleteMessage: 'It will be removed from history.',
+      },
     },
     detector: {
       title: 'AI Detector',

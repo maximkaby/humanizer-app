@@ -83,6 +83,14 @@ const ru = {
       resultHumanized: 'Хуманизированный текст',
       resultParaphrased: 'Перефразированный текст',
       share: 'Поделиться',
+      saved: {
+        titleHumanized: 'Хуманизированный текст',
+        titleParaphrased: 'Перефразированный текст',
+        result: 'Результат',
+        original: 'Исходный текст',
+        deleteTitle: 'Удалить этот текст?',
+        deleteMessage: 'Он пропадёт из истории.',
+      },
     },
     detector: {
       title: 'Детектор ИИ',
