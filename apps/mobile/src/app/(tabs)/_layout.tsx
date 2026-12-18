@@ -20,7 +20,8 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: 'photo', selected: 'photo.fill' }} />
         <NativeTabs.Trigger.Label>{t('tabs.visual')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="audio">
+      {/* Hidden until there is a provider for audio checks */}
+      <NativeTabs.Trigger name="audio" hidden>
         <NativeTabs.Trigger.Icon sf="music.note" />
         <NativeTabs.Trigger.Label>{t('tabs.audio')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
