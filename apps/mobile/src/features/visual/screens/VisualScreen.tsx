@@ -8,6 +8,7 @@ import { AppText } from '@/components/ui/app-text';
 import { CapsuleButton } from '@/components/ui/capsule-button';
 import { Colors, Spacing } from '@/constants/theme';
 import { RecentChecks } from '@/features/history/components/RecentChecks';
+import { saveHistoryImage } from '@/features/history/historyImages';
 import { addHistoryItem } from '@/features/history/historySlice';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useTranslation } from '@/hooks/use-translation';
@@ -49,7 +50,7 @@ export default function VisualScreen() {
         input: image.name,
         output: t('tools.detector.aiScore', { score: result.aiScore }),
         aiScore: result.aiScore,
-        image,
+        image: saveHistoryImage(id, image),
         imageDetection: result,
       }),
     );
