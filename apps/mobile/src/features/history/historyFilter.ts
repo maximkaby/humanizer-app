@@ -2,10 +2,10 @@ import type { TranslationKey } from '@/lib/i18n';
 
 import type { HistoryItem, HistoryTool } from './historySlice';
 
-/** History filter chips, one per tab. Audio has no checks yet, so it always shows the empty state. */
+/** History filter chips, one per visible tab. The Audio tab is hidden for now, so its chip is too. */
 export type HistoryFilter = 'all' | 'text' | 'visual' | 'audio' | 'humanize' | 'plagiarism';
 
-export const HISTORY_FILTERS: HistoryFilter[] = ['all', 'text', 'visual', 'audio', 'humanize', 'plagiarism'];
+export const HISTORY_FILTERS: HistoryFilter[] = ['all', 'text', 'visual', 'humanize', 'plagiarism'];
 
 const FILTER_TOOLS: Record<Exclude<HistoryFilter, 'all'>, HistoryTool[]> = {
   text: ['detector'],
