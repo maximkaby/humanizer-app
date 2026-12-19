@@ -24,7 +24,7 @@ export default function RootLayout() {
   );
 }
 
-// Separate component: it needs the Redux Provider above it
+// Inside PersistGate: screens read the restored history
 function ThemedRoot() {
   const { t } = useTranslation();
   const { scheme, palette } = useTheme();
