@@ -29,6 +29,20 @@ const ru = {
     humanize: 'Хуманайзер',
     plagiarism: 'Плагиат',
   },
+  launch: {
+    tagline: 'Проверяйте, переписывайте и сверяйте тексты',
+    tools: 'Инструменты',
+    loading: 'Загрузка',
+    detect: 'Детектор ИИ',
+    detectHint: 'Эссе, посты и письма',
+    image: 'Проверка картинок',
+    imageHint: 'Фото и рисунки',
+    humanize: 'Хуманайзер',
+    humanizeHint: 'Перепишет вашим языком',
+    plagiarism: 'Плагиат',
+    plagiarismHint: 'Найдёт совпадения в интернете',
+    original: 'Оригинал',
+  },
   header: {
     history: 'История',
     settings: 'Настройки',
@@ -222,12 +236,6 @@ const ru = {
   },
   settings: {
     title: 'Настройки',
-    theme: 'Тема',
-    themeLight: 'Светлая',
-    themeDark: 'Тёмная',
-    themeSystem: 'Как в системе',
-    language: 'Язык',
-    systemLanguage: 'Как в системе',
   },
   history: {
     emptyTitle: 'Проверок пока нет',
