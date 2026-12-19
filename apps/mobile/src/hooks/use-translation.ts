@@ -2,13 +2,10 @@ import { useLocales } from 'expo-localization';
 import { useCallback } from 'react';
 
 import { DEFAULT_LOCALE, i18n, isAppLocale, type AppLocale, type TranslationKey } from '@/lib/i18n';
-import { useAppSelector } from '@/store/hooks';
 
-/** Current UI language: the one chosen in settings or the device language. */
+/** UI language: the device language if supported, otherwise English. */
 export function useLocale(): AppLocale {
-  const chosen = useAppSelector((s) => s.settings.locale);
   const deviceCode = useLocales()[0]?.languageCode;
-  if (chosen) return chosen;
   return isAppLocale(deviceCode) ? deviceCode : DEFAULT_LOCALE;
 }
 

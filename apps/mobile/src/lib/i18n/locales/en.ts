@@ -29,6 +29,20 @@ const en: Translations = {
     humanize: 'Humanize',
     plagiarism: 'Plagiarism',
   },
+  launch: {
+    tagline: 'Check, rewrite and verify your text',
+    tools: 'Tools',
+    loading: 'Loading',
+    detect: 'Detect AI',
+    detectHint: 'Essays, posts and emails',
+    image: 'AI Image Check',
+    imageHint: 'Photos and artwork',
+    humanize: 'Humanize',
+    humanizeHint: 'Rewrite in your voice',
+    plagiarism: 'Plagiarism',
+    plagiarismHint: 'Find matches on the web',
+    original: 'Original',
+  },
   header: {
     history: 'History',
     settings: 'Settings',
@@ -222,12 +236,6 @@ const en: Translations = {
   },
   settings: {
     title: 'Settings',
-    theme: 'Appearance',
-    themeLight: 'Light',
-    themeDark: 'Dark',
-    themeSystem: 'System default',
-    language: 'Language',
-    systemLanguage: 'System default',
   },
   history: {
     title: 'History',
