@@ -237,6 +237,9 @@ const ru = {
   settings: {
     title: 'Настройки',
   },
+  paywall: {
+    close: 'Закрыть',
+  },
   history: {
     emptyTitle: 'Проверок пока нет',
     emptyFilter: 'Нет проверок: {{tool}}',

@@ -8,6 +8,7 @@ import { CapsuleButton } from '@/components/ui/capsule-button';
 import { Colors, Spacing } from '@/constants/theme';
 import { addHistoryItem } from '@/features/history/historySlice';
 import { useAsyncAction } from '@/hooks/use-async-action';
+import { useCheckAccess } from '@/hooks/useCheckAccess';
 import { useTranslation } from '@/hooks/use-translation';
 import {
   ai,
@@ -38,6 +39,7 @@ const SHOW_PURPOSE_AND_STRENGTH = false;
 export default function HumanizerScreen() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
+  const checkAccess = useCheckAccess();
   const [mode, setMode] = useState<RewriteMode>('humanize');
   // Each mode keeps its own text and result, so switching modes loses nothing
   const [texts, setTexts] = useState<Record<RewriteMode, string>>({ humanize: '', paraphrase: '' });
@@ -58,6 +60,7 @@ export default function HumanizerScreen() {
 
   const submit = async () => {
     Keyboard.dismiss();
+    if (!checkAccess()) return;
     const result = humanize
       ? await humanizeAction.run({ text, readability, purpose, strength })
       : await paraphraseAction.run({ text, tone });

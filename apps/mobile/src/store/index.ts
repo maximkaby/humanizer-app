@@ -4,12 +4,14 @@ import { FLUSH, PAUSE, PERSIST, PURGE, REGISTER, REHYDRATE, persistReducer, pers
 
 import historyReducer from '@/features/history/historySlice';
 import { historyTransform } from '@/features/history/historyTransform';
+import paywallReducer from '@/features/paywall/paywallSlice';
 
 // No timeout: after the default 5 s the initial state would be written over the saved one
 const persistConfig = { storage: AsyncStorage, timeout: 0 };
 
 const rootReducer = combineReducers({
   history: persistReducer({ ...persistConfig, key: 'history', transforms: [historyTransform] }, historyReducer),
+  paywall: persistReducer({ ...persistConfig, key: 'paywall', whitelist: ['freeCheckUsed'] }, paywallReducer),
 });
 
 export const store = configureStore({

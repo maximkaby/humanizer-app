@@ -237,6 +237,9 @@ const en: Translations = {
   settings: {
     title: 'Settings',
   },
+  paywall: {
+    close: 'Close',
+  },
   history: {
     title: 'History',
     empty: 'Your checks and texts will appear here.',

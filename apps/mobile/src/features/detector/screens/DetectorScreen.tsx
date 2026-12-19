@@ -11,6 +11,7 @@ import { Colors, Spacing } from '@/constants/theme';
 import { addHistoryItem } from '@/features/history/historySlice';
 import { RecentChecks } from '@/features/history/components/RecentChecks';
 import { useAsyncAction } from '@/hooks/use-async-action';
+import { useCheckAccess } from '@/hooks/useCheckAccess';
 import { useComingSoon } from '@/hooks/use-coming-soon';
 import { useTranslation } from '@/hooks/use-translation';
 import { ai } from '@/lib/ai';
@@ -24,6 +25,7 @@ const MAX_CHARS = 10_000;
 export default function DetectorScreen() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
+  const checkAccess = useCheckAccess();
   const soon = useComingSoon();
   const [text, setText] = useState('');
   const { run, loading, error } = useAsyncAction(ai.detect);
@@ -32,6 +34,7 @@ export default function DetectorScreen() {
 
   const detect = async () => {
     Keyboard.dismiss();
+    if (!checkAccess()) return;
     const result = await run({ text });
     if (!result) return;
     const id = nanoid();
