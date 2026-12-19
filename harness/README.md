@@ -11,7 +11,7 @@ Human: task (usually a Linear issue, HUM-N)
    ▼
 ORCHESTRATOR (main Claude Code session, reads AGENTS.md → this harness)
    │
-   ├─ 1 Plan ─────────── writes .harness/plan.md          ─► stop: next or change?
+   ├─ 1 Plan ─────────── writes .harness/plan.md          ─► stop: go on?
    ├─ 2 Implementation ─ one plan step at a time          ─► stop after each step
    │      └─ last step: skill `deslop` cleans AI slop     ─► stop
    ├─ 3 Tests ────────── postponed, skip
@@ -46,10 +46,11 @@ On demand:     Expo docs (see AGENTS.md), docs/DESIGN.md for UI
 
 The human controls every step while the project is still changing.
 
-- After each stage: show the result and stop. Ask "next or change?".
-- During Implementation: do one step from the plan's Steps, show the diff, stop and ask "next or change?".
-- "change" → apply the human's notes, show again, ask again.
-- Never go to the next step or stage without the human's "next".
+- After each stage: show the result and stop. Ask in the chat's language whether to go on, naming what comes next
+  (e.g. «Дальше шаг 3: LaunchOverlay. Делаю?»). No fixed "next or change?" phrase.
+- During Implementation: do one step from the plan's Steps, show the diff, stop and ask the same way.
+- The human sends notes → apply them, show again, ask again.
+- Never go to the next step or stage without the human's go-ahead ("да", "дальше", "давай" or similar).
 
 Later, when the harness is trusted, this mode can be relaxed.
 
