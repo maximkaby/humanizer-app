@@ -1,16 +1,17 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-// import * as SplashScreen from 'expo-splash-screen';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-// import { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
+import { LaunchOverlay } from '@/features/launch/components/LaunchOverlay';
 import { useApplyTheme, useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/hooks/use-translation';
 import { persistor, store } from '@/store';
 
-// Off for now (see HUM-2): keeps the splash screen until the saved state is loaded
-// SplashScreen.preventAutoHideAsync();
+// Keeps the native splash until the saved state is loaded; ThemedRoot hides it
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
@@ -28,7 +29,7 @@ function ThemedRoot() {
   const { t } = useTranslation();
   const { scheme, palette } = useTheme();
 
-  // useEffect(() => SplashScreen.hide(), []);
+  useEffect(() => SplashScreen.hide(), []);
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navigationTheme = {
@@ -60,6 +61,7 @@ function ThemedRoot() {
         <Stack.Screen name="history" options={{ title: t('history.title'), headerLargeTitleEnabled: true }} />
         <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
       </Stack>
+      <LaunchOverlay />
     </ThemeProvider>
   );
 }
