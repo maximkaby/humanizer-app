@@ -4,13 +4,11 @@ import { FLUSH, PAUSE, PERSIST, PURGE, REGISTER, REHYDRATE, persistReducer, pers
 
 import historyReducer from '@/features/history/historySlice';
 import { historyTransform } from '@/features/history/historyTransform';
-import settingsReducer from '@/features/settings/settingsSlice';
 
 // No timeout: after the default 5 s the initial state would be written over the saved one
 const persistConfig = { storage: AsyncStorage, timeout: 0 };
 
 const rootReducer = combineReducers({
-  settings: persistReducer({ ...persistConfig, key: 'settings' }, settingsReducer),
   history: persistReducer({ ...persistConfig, key: 'history', transforms: [historyTransform] }, historyReducer),
 });
 

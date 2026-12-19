@@ -1,16 +1,15 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
 import { LaunchOverlay } from '@/features/launch/components/LaunchOverlay';
-import { useApplyTheme, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/hooks/use-translation';
 import { persistor, store } from '@/store';
 
-// Keeps the native splash until the saved state is loaded; ThemedRoot hides it
+// Keeps the native splash until the first JS frame; LaunchOverlay hides it
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -19,17 +18,16 @@ export default function RootLayout() {
       <PersistGate persistor={persistor}>
         <ThemedRoot />
       </PersistGate>
+      {/* Outside PersistGate: shows while the store loads */}
+      <LaunchOverlay />
     </Provider>
   );
 }
 
-// Separate component: theme and locale are read from Redux, so the Provider must be above
+// Separate component: it needs the Redux Provider above it
 function ThemedRoot() {
-  useApplyTheme();
   const { t } = useTranslation();
   const { scheme, palette } = useTheme();
-
-  useEffect(() => SplashScreen.hide(), []);
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navigationTheme = {
@@ -61,7 +59,6 @@ function ThemedRoot() {
         <Stack.Screen name="history" options={{ title: t('history.title'), headerLargeTitleEnabled: true }} />
         <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
       </Stack>
-      <LaunchOverlay />
     </ThemeProvider>
   );
 }

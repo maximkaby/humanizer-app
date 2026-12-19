@@ -236,12 +236,6 @@ const en: Translations = {
   },
   settings: {
     title: 'Settings',
-    theme: 'Appearance',
-    themeLight: 'Light',
-    themeDark: 'Dark',
-    themeSystem: 'System default',
-    language: 'Language',
-    systemLanguage: 'System default',
   },
   history: {
     title: 'History',

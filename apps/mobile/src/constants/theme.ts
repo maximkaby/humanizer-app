@@ -71,8 +71,7 @@ export const Palettes = { light, dark } as const;
 
 /**
  * Colors for styles. The app is iOS-only, so every color is a DynamicColorIOS:
- * the system picks the light or dark value for the current scheme (set by
- * Appearance.setColorScheme in useApplyTheme). No manual re-render is needed.
+ * the system picks the light or dark value for the iPhone's scheme. No manual re-render is needed.
  * When a plain string is required (navigation theme, etc.), use Palettes[scheme].
  */
 export const Colors = Object.fromEntries(

@@ -236,12 +236,6 @@ const ru = {
   },
   settings: {
     title: 'Настройки',
-    theme: 'Тема',
-    themeLight: 'Светлая',
-    themeDark: 'Тёмная',
-    themeSystem: 'Как в системе',
-    language: 'Язык',
-    systemLanguage: 'Как в системе',
   },
   history: {
     emptyTitle: 'Проверок пока нет',
