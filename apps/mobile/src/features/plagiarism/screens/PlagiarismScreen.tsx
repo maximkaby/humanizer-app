@@ -14,6 +14,7 @@ import { DetectorInputCard } from '@/features/detector/components/DetectorInputC
 import { RecentChecks } from '@/features/history/components/RecentChecks';
 import { addHistoryItem } from '@/features/history/historySlice';
 import { useAsyncAction } from '@/hooks/use-async-action';
+import { useCheckAccess } from '@/hooks/useCheckAccess';
 import { useComingSoon } from '@/hooks/use-coming-soon';
 import { useTranslation } from '@/hooks/use-translation';
 import { ai, PLAGIARISM_MIN_WORDS } from '@/lib/ai';
@@ -26,6 +27,7 @@ const MAX_CHARS = 10_000;
 export default function PlagiarismScreen() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
+  const checkAccess = useCheckAccess();
   const soon = useComingSoon();
   const [text, setText] = useState('');
   const { run, loading, error, reset } = useAsyncAction(ai.checkPlagiarism);
@@ -37,6 +39,7 @@ export default function PlagiarismScreen() {
 
   const check = async () => {
     Keyboard.dismiss();
+    if (!checkAccess()) return;
     const result = await run({ text });
     if (!result) return;
     const id = nanoid();

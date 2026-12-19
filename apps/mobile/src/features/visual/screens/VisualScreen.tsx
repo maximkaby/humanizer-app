@@ -11,6 +11,7 @@ import { RecentChecks } from '@/features/history/components/RecentChecks';
 import { saveHistoryImage } from '@/features/history/historyImages';
 import { addHistoryItem } from '@/features/history/historySlice';
 import { useAsyncAction } from '@/hooks/use-async-action';
+import { useCheckAccess } from '@/hooks/useCheckAccess';
 import { useTranslation } from '@/hooks/use-translation';
 import { ai, type ImageInput } from '@/lib/ai';
 import { useAppDispatch } from '@/store/hooks';
@@ -22,6 +23,7 @@ import { pickFromFiles, pickFromPhotos, type PickResult } from '../pickImage';
 export default function VisualScreen() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
+  const checkAccess = useCheckAccess();
   const [image, setImage] = useState<ImageInput | null>(null);
   const { run, loading, error, reset } = useAsyncAction(ai.detectImage);
 
@@ -39,7 +41,7 @@ export default function VisualScreen() {
   };
 
   const detect = async () => {
-    if (!image) return;
+    if (!image || !checkAccess()) return;
     const result = await run(image);
     if (!result) return;
     const id = nanoid();
