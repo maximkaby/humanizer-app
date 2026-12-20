@@ -4,21 +4,9 @@ import { AppText } from '@/components/ui/app-text';
 import { Colors, Spacing } from '@/constants/theme';
 import type { TextRange } from '@/lib/ai';
 
-type Props = { text: string; matches: TextRange[]; highlight: ColorValue; caption: string };
+import { toParts } from '../textParts';
 
-/** Split the text into plain and matched parts, in order. Overlapping or broken ranges are skipped. */
-function toParts(text: string, matches: TextRange[]) {
-  const parts: { text: string; matched: boolean }[] = [];
-  let at = 0;
-  for (const { start, end } of [...matches].sort((a, b) => a.start - b.start)) {
-    if (start < at || end <= start || end > text.length) continue;
-    if (start > at) parts.push({ text: text.slice(at, start), matched: false });
-    parts.push({ text: text.slice(start, end), matched: true });
-    at = end;
-  }
-  if (at < text.length) parts.push({ text: text.slice(at), matched: false });
-  return parts;
-}
+type Props = { text: string; matches: TextRange[]; highlight: ColorValue; caption: string };
 
 /** The checked text in a white block, with the parts found online highlighted. */
 export function MatchedText({ text, matches, highlight, caption }: Props) {

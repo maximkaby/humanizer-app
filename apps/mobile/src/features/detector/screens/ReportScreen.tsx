@@ -9,7 +9,7 @@ import { MeterRow } from '@/components/ui/meter-row';
 import { Colors, Spacing } from '@/constants/theme';
 import { removeHistoryItem, setDetectionAnalysis } from '@/features/history/historySlice';
 import { useAsyncAction } from '@/hooks/use-async-action';
-import { useComingSoon } from '@/hooks/use-coming-soon';
+import { usePdfExport } from '@/hooks/usePdfExport';
 import { useTranslation } from '@/hooks/use-translation';
 import { ai } from '@/lib/ai';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -19,14 +19,14 @@ import { ReportHero } from '../components/report/ReportHero';
 import { REPORT_TOOLBAR_HEIGHT, ReportToolbar } from '../components/report/ReportToolbar';
 import { SentenceList } from '../components/report/SentenceList';
 import { getDetailedScores } from '../detailedScores';
+import { buildDetectionReportHtml } from '../detectionReportHtml';
 import { ZONE_COLORS, ZONE_VERDICTS, getScoreZone } from '../score';
 
 /** Analysis Report: score, detailed scores, sentence breakdown, in-depth analysis. */
 export default function ReportScreen() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
-  const soon = useComingSoon();
   const { id } = useLocalSearchParams<{ id: string }>();
   const item = useAppSelector((s) => s.history.items.find((i) => i.id === id));
   const result = item?.detection;
@@ -48,6 +48,11 @@ export default function ReportScreen() {
     // Only when the report opens: a failed request is retried by the user, not in a loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  const { exportPdf, exporting } = usePdfExport(
+    () => (result ? buildDetectionReportHtml(result, t, locale) : ''),
+    result?.checkedAt ?? '',
+  );
 
   if (!item || !result) {
     return (
@@ -120,7 +125,7 @@ export default function ReportScreen() {
         </AppText>
       </ScrollView>
 
-      <ReportToolbar onShare={share} onPdf={soon} onDelete={remove} />
+      <ReportToolbar onShare={share} onPdf={exportPdf} exporting={exporting} onDelete={remove} />
     </View>
   );
 }

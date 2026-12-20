@@ -7,17 +7,10 @@ import { Icon } from '@/components/ui/icon';
 import { Colors } from '@/constants/theme';
 import { useTranslation } from '@/hooks/use-translation';
 import type { DetectionLabel, DetectionSentence } from '@/lib/ai';
-import type { TranslationKey } from '@/lib/i18n';
 
-import { ZONE_COLORS } from '../../score';
+import { SENTENCE_LABELS, ZONE_COLORS } from '../../score';
 
 const COLLAPSED_COUNT = 5;
-
-const LABELS: Record<DetectionLabel, TranslationKey> = {
-  ai: 'report.sentenceLabel.ai',
-  mixed: 'report.sentenceLabel.mixed',
-  human: 'report.sentenceLabel.human',
-};
 
 const LABEL_RANK: Record<DetectionLabel, number> = { ai: 2, mixed: 1, human: 0 };
 
@@ -45,7 +38,7 @@ export function SentenceList({ sentences }: { sentences: DetectionSentence[] }) 
             leading={<View style={[styles.dot, { backgroundColor: color }]} />}>
             <AppText style={styles.text}>{s.text}</AppText>
             <AppText color={color} style={styles.label}>
-              {t(LABELS[s.label])}
+              {t(SENTENCE_LABELS[s.label])}
               {/* The percentage is shown only if the provider returned it */}
               {s.score != null ? ` · ${s.score}%` : ''}
             </AppText>

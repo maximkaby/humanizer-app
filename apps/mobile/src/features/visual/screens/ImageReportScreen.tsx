@@ -15,13 +15,14 @@ import { ZONE_COLORS, ZONE_VERDICTS } from '@/features/detector/score';
 import { deleteHistoryImage } from '@/features/history/historyImages';
 import { removeHistoryItem, setImageAnalysis, type HistoryItem } from '@/features/history/historySlice';
 import { useAsyncAction } from '@/hooks/use-async-action';
-import { useComingSoon } from '@/hooks/use-coming-soon';
+import { usePdfExport } from '@/hooks/usePdfExport';
 import { useTranslation } from '@/hooks/use-translation';
 import { ai, type ImageDetectionResult, type ImageInput } from '@/lib/ai';
 import { formatDateTime } from '@/lib/format';
 import { useAppDispatch } from '@/store/hooks';
 
 import { ImageSignals } from '../components/ImageSignals';
+import { buildImageReportHtml } from '../imageReportHtml';
 
 type Props = { item: HistoryItem & { image: ImageInput; imageDetection: ImageDetectionResult } };
 
@@ -30,8 +31,8 @@ export function ImageReportScreen({ item }: Props) {
   const { t, locale } = useTranslation();
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
-  const soon = useComingSoon();
   const { image, imageDetection: result } = item;
+  const { exportPdf, exporting } = usePdfExport(() => buildImageReportHtml(image, result, t, locale), result.checkedAt);
   const zoneColor = ZONE_COLORS[result.verdict];
   const verdict = t(ZONE_VERDICTS[result.verdict]);
 
@@ -136,7 +137,7 @@ export function ImageReportScreen({ item }: Props) {
         </AppText>
       </ScrollView>
 
-      <ReportToolbar onShare={share} onPdf={soon} onDelete={remove} />
+      <ReportToolbar onShare={share} onPdf={exportPdf} exporting={exporting} onDelete={remove} />
     </View>
   );
 }

@@ -221,6 +221,18 @@ const en: Translations = {
       webScanNote: 'Compares your text with web pages and academic papers',
     },
   },
+  pdf: {
+    reading: 'Reading the PDF…',
+    extracted: '{{count}} characters extracted',
+    extractedPart: '{{count}} of {{total}} characters',
+    remove: 'Remove the file',
+    errors: {
+      noText: 'No text found. It may be a scan.',
+      password: 'This PDF is password-protected.',
+      tooLarge: 'The file is larger than 10 MB.',
+      unreadable: "Couldn't read this PDF.",
+    },
+  },
   report: {
     title: 'Analysis Report',
     notFound: 'This scan was not found. It may have been deleted.',
@@ -229,6 +241,13 @@ const en: Translations = {
     sentencesSummary: 'Sentences · {{ai}} of {{total}} likely AI',
     showAll: 'Show all {{count}} sentences',
     pdf: 'PDF',
+    pdfFailed: "Couldn't create the PDF.",
+    pdfKind: {
+      text: 'Text analysis',
+      image: 'Image analysis',
+      plagiarism: 'Plagiarism check',
+    },
+    overall: 'Overall',
     detailedScores: 'Detailed Scores',
     scores: {
       writingStyle: 'Writing Style',

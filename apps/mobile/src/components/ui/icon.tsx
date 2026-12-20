@@ -32,6 +32,7 @@ const ICONS = {
   sparkles: { ios: 'sparkles', android: 'auto_awesome' },
   external: { ios: 'arrow.up.right', android: 'arrow_outward' },
   check: { ios: 'checkmark', android: 'check' },
+  warning: { ios: 'exclamationmark.circle', android: 'error' },
   close: { ios: 'xmark', android: 'close' },
   person: { ios: 'person.crop.circle', android: 'person' },
   trash: { ios: 'trash', android: 'delete' },

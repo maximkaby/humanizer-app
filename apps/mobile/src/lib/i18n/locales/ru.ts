@@ -221,6 +221,18 @@ const ru = {
       webScanNote: 'Сравниваем текст с веб-страницами и научными статьями',
     },
   },
+  pdf: {
+    reading: 'Читаем PDF…',
+    extracted: 'Извлечено символов: {{count}}',
+    extractedPart: 'Символов: {{count}} из {{total}}',
+    remove: 'Убрать файл',
+    errors: {
+      noText: 'Текст не найден. Возможно, это скан.',
+      password: 'PDF защищён паролем.',
+      tooLarge: 'Файл больше 10 МБ.',
+      unreadable: 'Не удалось прочитать PDF.',
+    },
+  },
   report: {
     title: 'Отчёт об анализе',
     notFound: 'Проверка не найдена. Возможно, её удалили.',
@@ -229,6 +241,13 @@ const ru = {
     sentencesSummary: 'Предложения · {{ai}} из {{total}} похожи на ИИ',
     showAll: 'Показать все {{count}}',
     pdf: 'PDF',
+    pdfFailed: 'Не удалось создать PDF.',
+    pdfKind: {
+      text: 'Анализ текста',
+      image: 'Анализ изображения',
+      plagiarism: 'Проверка на плагиат',
+    },
+    overall: 'Общая оценка',
     detailedScores: 'Подробные оценки',
     scores: {
       writingStyle: 'Стиль письма',

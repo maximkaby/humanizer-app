@@ -4,14 +4,20 @@ import { AppText } from '@/components/ui/app-text';
 import { CapsuleButton } from '@/components/ui/capsule-button';
 import { Icon } from '@/components/ui/icon';
 import { Colors, Spacing } from '@/constants/theme';
+import type { ImportedPdf } from '@/hooks/usePdfImport';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatNumber } from '@/lib/format';
+
+import { PdfFileRow } from './PdfFileRow';
 
 type Props = {
   value: string;
   onChangeText: (text: string) => void;
   maxChars: number;
   onPdf: () => void;
+  /** A picked PDF: its row replaces the text field */
+  pdf: ImportedPdf | null;
+  onRemovePdf: () => void;
   onPaste: () => void;
   /** Defaults to the detector's "Text to analyze"; the Plagiarism tab passes its own */
   label?: string;
@@ -21,9 +27,22 @@ type Props = {
 };
 
 /** Input block on the Text and Plagiarism tabs: label, text field, counter with clear, PDF and Paste. */
-export function DetectorInputCard({ value, onChangeText, maxChars, onPdf, onPaste, label, placeholder, error }: Props) {
+export function DetectorInputCard({
+  value,
+  onChangeText,
+  maxChars,
+  onPdf,
+  pdf,
+  onRemovePdf,
+  onPaste,
+  label,
+  placeholder,
+  error,
+}: Props) {
   const { t } = useTranslation();
-  const overLimit = value.length > maxChars;
+  const characters = pdf ? pdf.text.length : value.length;
+  const overLimit = characters > maxChars;
+  const reading = pdf?.status === 'reading';
   const title = label ?? t('tools.detector.inputTitle');
 
   return (
@@ -39,26 +58,30 @@ export function DetectorInputCard({ value, onChangeText, maxChars, onPdf, onPast
         )}
       </View>
 
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder ?? t('tools.detector.placeholder')}
-        placeholderTextColor={Colors.textMuted}
-        accessibilityLabel={title}
-        multiline
-        textAlignVertical="top"
-        style={styles.input}
-      />
+      {pdf ? (
+        <PdfFileRow pdf={pdf} onRemove={onRemovePdf} />
+      ) : (
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder ?? t('tools.detector.placeholder')}
+          placeholderTextColor={Colors.textMuted}
+          accessibilityLabel={title}
+          multiline
+          textAlignVertical="top"
+          style={styles.input}
+        />
+      )}
 
       <View style={styles.bottom}>
         <View style={styles.counter}>
           <AppText color={overLimit ? Colors.red : Colors.textSecondary} style={styles.count}>
             {t('tools.detector.chars', {
-              count: formatNumber(value.length),
+              count: formatNumber(characters),
               max: formatNumber(maxChars),
             })}
           </AppText>
-          {value.length > 0 && (
+          {!pdf && value.length > 0 && (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('common.clear')}
@@ -69,8 +92,8 @@ export function DetectorInputCard({ value, onChangeText, maxChars, onPdf, onPast
           )}
         </View>
         <View style={styles.actions}>
-          <CapsuleButton variant="secondary" icon="pdf" title={t('tools.detector.pdf')} onPress={onPdf} />
-          <CapsuleButton variant="secondary" icon="paste" title={t('common.paste')} onPress={onPaste} />
+          <CapsuleButton variant="secondary" icon="pdf" title={t('tools.detector.pdf')} onPress={onPdf} disabled={reading} />
+          <CapsuleButton variant="secondary" icon="paste" title={t('common.paste')} onPress={onPaste} disabled={reading} />
         </View>
       </View>
     </View>

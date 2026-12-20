@@ -1,6 +1,6 @@
 import { GlassView, isGlassEffectAPIAvailable } from 'expo-glass-effect';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type ColorValue, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, type ColorValue, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 
@@ -25,17 +25,21 @@ type ButtonProps = {
   tint?: ColorValue;
   /** false: icon-only button, the label is read by VoiceOver */
   showLabel?: boolean;
+  /** Spinner in place of the icon; the button does not react */
+  loading?: boolean;
 };
 
-export function ToolbarButton({ icon, label, onPress, tint, showLabel = true }: ButtonProps) {
+export function ToolbarButton({ icon, label, onPress, tint, showLabel = true, loading }: ButtonProps) {
   const color = tint ?? Colors.accent;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: loading, busy: loading }}
+      disabled={loading}
       onPress={onPress}
       style={({ pressed }) => [styles.button, !showLabel && styles.iconOnly, pressed && { opacity: 0.6 }]}>
-      <Icon name={icon} size={18} color={color} />
+      {loading ? <ActivityIndicator size="small" color={color} style={styles.spinner} /> : <Icon name={icon} size={18} color={color} />}
       {showLabel && (
         <AppText color={color} style={styles.label}>
           {label}
@@ -70,5 +74,6 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   iconOnly: { width: 44, paddingHorizontal: 0, justifyContent: 'center' },
+  spinner: { width: 18, height: 18 },
   label: { fontSize: 15, fontWeight: '600' },
 });
