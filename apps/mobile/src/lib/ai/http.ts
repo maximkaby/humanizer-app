@@ -1,7 +1,6 @@
 import type { ApiErrorBody, ApiErrorCode } from '@humanizer/contract';
 import { File } from 'expo-file-system';
 
-import { mockAiClient } from './mock';
 import type { AiClient, ImageInput } from './types';
 
 /** A non-2xx answer from our server, or no answer at all (`status` 0). */
@@ -63,8 +62,5 @@ export function createHttpAiClient(baseUrl: string): AiClient {
     paraphrase: (input) => request('/v1/paraphrase', input),
     checkPlagiarism: (input) => request('/v1/plagiarism', input),
     detectImage: (image) => request('/v1/detect-image', imageForm(image)),
-    // In-Depth Analysis needs an LLM the server doesn't have yet (it answers 501).
-    analyze: mockAiClient.analyze,
-    analyzeImage: mockAiClient.analyzeImage,
   };
 }

@@ -73,6 +73,7 @@ const STYLES = `
   .content > * { margin: 0 0 18px; }
   .content > h2 { margin-bottom: 8px; font-size: 13px; line-height: 18px; font-weight: 700; text-transform: uppercase; }
   .content > .sentence { margin-bottom: 6px; }
+  .content > .sentence + h2 { margin-top: 18px; }
   .footer { position: absolute; left: 48px; right: 48px; bottom: 26px; display: flex; justify-content: space-between; font-size: 10px; line-height: 13px; color: #5A6577; }
   .meta, .overall { display: flex; justify-content: space-between; font-weight: 600; color: #5A6577; }
   .meta b { font-weight: 600; color: #2B6CB0; }

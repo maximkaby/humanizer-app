@@ -1,6 +1,5 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useCallback, useEffect } from 'react';
 import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,15 +12,15 @@ import { InDepthAnalysis } from '@/features/detector/components/report/InDepthAn
 import { REPORT_TOOLBAR_HEIGHT, ReportToolbar } from '@/features/detector/components/report/ReportToolbar';
 import { ZONE_COLORS, ZONE_VERDICTS } from '@/features/detector/score';
 import { deleteHistoryImage } from '@/features/history/historyImages';
-import { removeHistoryItem, setImageAnalysis, type HistoryItem } from '@/features/history/historySlice';
-import { useAsyncAction } from '@/hooks/use-async-action';
+import { removeHistoryItem, type HistoryItem } from '@/features/history/historySlice';
 import { usePdfExport } from '@/hooks/usePdfExport';
 import { useTranslation } from '@/hooks/use-translation';
-import { ai, type ImageDetectionResult, type ImageInput } from '@/lib/ai';
+import type { ImageDetectionResult, ImageInput } from '@/lib/ai';
 import { formatDateTime } from '@/lib/format';
 import { useAppDispatch } from '@/store/hooks';
 
 import { ImageSignals } from '../components/ImageSignals';
+import { getImageAnalysis } from '../imageAnalysis';
 import { buildImageReportHtml } from '../imageReportHtml';
 
 type Props = { item: HistoryItem & { image: ImageInput; imageDetection: ImageDetectionResult } };
@@ -36,28 +35,15 @@ export function ImageReportScreen({ item }: Props) {
   const zoneColor = ZONE_COLORS[result.verdict];
   const verdict = t(ZONE_VERDICTS[result.verdict]);
 
-  // In-Depth Analysis is a separate request: load it once and keep it in history.
-  const { run, loading, error } = useAsyncAction(ai.analyzeImage);
-  const loadAnalysis = useCallback(async () => {
-    const res = await run({ image, result });
-    if (res) dispatch(setImageAnalysis({ id: item.id, analysis: res.summary }));
-  }, [dispatch, image, item.id, result, run]);
-
-  useEffect(() => {
-    if (!result.analysis) loadAnalysis();
-    // Only when the report opens: a failed request is retried by the user, not in a loop.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.id]);
+  const analysis = getImageAnalysis(result, t);
 
   const share = () =>
     Share.share({
       message: [
         `${t('report.title')}: ${result.aiScore}% — ${verdict}`,
-        result.analysis,
+        analysis,
         t('report.generatedBy', { app: t('app.name') }),
-      ]
-        .filter(Boolean)
-        .join('\n\n'),
+      ].join('\n\n'),
     });
 
   const remove = () =>
@@ -124,13 +110,7 @@ export function ImageReportScreen({ item }: Props) {
         </AppText>
 
         <SectionHeader title={t('report.inDepthAnalysis')} />
-        <InDepthAnalysis
-          analysis={result.analysis}
-          loading={loading}
-          failed={error != null}
-          onRetry={loadAnalysis}
-          loadingLabel={t('report.image.analyzing')}
-        />
+        <InDepthAnalysis analysis={analysis} />
 
         <AppText variant="caption" color={Colors.textSecondary} style={styles.footer}>
           {t('report.generatedBy', { app: t('app.name') })}

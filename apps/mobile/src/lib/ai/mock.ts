@@ -158,24 +158,6 @@ export const mockAiClient: AiClient = {
     };
   },
 
-  async analyze({ aiScore, sentences }) {
-    await delay(1500);
-    const ai = sentences.filter((s) => s.label === 'ai').length;
-    const verdict = verdictFromScore(aiScore);
-    const lead =
-      verdict === 'ai'
-        ? 'The text shows strong signs of AI generation.'
-        : verdict === 'mixed'
-          ? 'The text shows some signs of AI generation, but the model is not confident.'
-          : 'The text reads as human-written.';
-    return {
-      summary:
-        `${lead} ${ai} of ${sentences.length} sentences follow predictable patterns: ` +
-        'even sentence length, uniform rhythm and common transitional phrases. ' +
-        'Human writing usually varies more in structure and word choice.',
-    };
-  },
-
   async paraphrase({ text, tone }) {
     await delay(1100);
     // Paraphrase also reorders sentences, so it differs from Humanize
@@ -202,24 +184,6 @@ export const mockAiClient: AiClient = {
       metadata: verdict === 'human' ? { found: true, label: 'Apple iPhone 15 Pro' } : { found: false },
       detectionStep: 3,
       checkedAt: new Date().toISOString(),
-    };
-  },
-
-  async analyzeImage({ result }) {
-    await delay(1800);
-    if (result.verdict === 'human') {
-      return {
-        summary:
-          'The image looks like an ordinary camera photo. Lighting, noise and lens blur are uneven in a natural way, ' +
-          'small details such as hands and text hold together, and the file keeps its camera data.',
-      };
-    }
-    const watermark = result.watermark ? ` An invisible ${result.watermark.label} watermark confirms the result.` : '';
-    return {
-      summary:
-        'The image looks like a generated stock photo. Text in the scene is unusually crisp and evenly set, ' +
-        'which is typical of recent image models. The skin is too smooth, logos are slightly deformed and ' +
-        `the anatomy of the fingers is irregular.${watermark}`,
     };
   },
 
