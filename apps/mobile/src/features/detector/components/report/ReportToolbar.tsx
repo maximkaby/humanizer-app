@@ -8,10 +8,10 @@ import { useTranslation } from '@/hooks/use-translation';
 /** Height of the floating toolbar: the report's scroll content needs this much bottom padding. */
 export const REPORT_TOOLBAR_HEIGHT = 60;
 
-type Props = { onShare: () => void; onPdf: () => void; onDelete: () => void };
+type Props = { onShare: () => void; onPdf: () => void; exporting?: boolean; onDelete: () => void };
 
 /** Floating glass toolbar at the bottom of a report: Share, PDF, Delete. */
-export function ReportToolbar({ onShare, onPdf, onDelete }: Props) {
+export function ReportToolbar({ onShare, onPdf, exporting, onDelete }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
@@ -19,8 +19,7 @@ export function ReportToolbar({ onShare, onPdf, onDelete }: Props) {
     <View style={[styles.toolbar, { bottom: insets.bottom + Spacing.sm }]} pointerEvents="box-none">
       <GlassToolbar>
         <ToolbarButton icon="upload" label={t('report.share')} onPress={onShare} />
-        {/* PDF export needs a native module (expo-print); comes later */}
-        <ToolbarButton icon="download" label={t('report.pdf')} onPress={onPdf} />
+        <ToolbarButton icon="download" label={t('report.pdf')} onPress={onPdf} loading={exporting} />
         <ToolbarButton icon="trash" label={t('report.delete')} onPress={onDelete} tint={Colors.red} showLabel={false} />
       </GlassToolbar>
     </View>

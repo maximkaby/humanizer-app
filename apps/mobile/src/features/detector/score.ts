@@ -27,3 +27,9 @@ export const ZONE_VERDICTS: Record<ScoreZone, TranslationKey> = {
   mixed: 'tools.detector.verdictMixed',
   human: 'tools.detector.verdictHuman',
 };
+
+export const SENTENCE_LABELS: Record<ScoreZone, TranslationKey> = {
+  ai: 'report.sentenceLabel.ai',
+  mixed: 'report.sentenceLabel.mixed',
+  human: 'report.sentenceLabel.human',
+};

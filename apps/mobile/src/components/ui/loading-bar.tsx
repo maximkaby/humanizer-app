@@ -12,14 +12,12 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Colors, Radius } from '@/constants/theme';
-import { useTranslation } from '@/hooks/use-translation';
 
 const TRACK_WIDTH = 96;
 const SEGMENT_WIDTH = TRACK_WIDTH * 0.4;
 
-/** Thin indeterminate bar: a short segment slides along the track. Still under Reduce Motion. */
-export function LoadingBar() {
-  const { t } = useTranslation();
+/** Thin indeterminate bar: a short segment slides along the track. Still under Reduce Motion. `label` is for VoiceOver. */
+export function LoadingBar({ label }: { label: string }) {
   const reduceMotion = useReducedMotion();
   const progress = useSharedValue(0.5);
 
@@ -35,7 +33,7 @@ export function LoadingBar() {
   }));
 
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={t('launch.loading')} style={styles.track}>
+    <View accessibilityRole="progressbar" accessibilityLabel={label} style={styles.track}>
       <Animated.View style={[styles.segment, segmentStyle]} />
     </View>
   );

@@ -5,14 +5,13 @@ import { AppText } from '@/components/ui/app-text';
 import { GroupedList, ListRow, SectionHeader } from '@/components/ui/grouped-list';
 import type { IconName } from '@/components/ui/icon';
 import { IconTile } from '@/components/ui/icon-tile';
+import { LoadingBar } from '@/components/ui/loading-bar';
 import { Pill } from '@/components/ui/pill';
 import { ScoreRing } from '@/components/ui/score-ring';
 import { Colors, Spacing } from '@/constants/theme';
 import { ZONE_COLORS, getScoreZone } from '@/features/detector/score';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslationKey } from '@/lib/i18n';
-
-import { LoadingBar } from './LoadingBar';
 
 type Tool = {
   title: TranslationKey;
@@ -48,7 +47,7 @@ export function LaunchScreen() {
           </AppText>
           <AppText color={Colors.textSecondary}>{t('launch.tagline')}</AppText>
         </View>
-        <LoadingBar />
+        <LoadingBar label={t('launch.loading')} />
       </View>
       <SectionHeader title={t('launch.tools')} />
       <GroupedList>

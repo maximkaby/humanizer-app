@@ -12,7 +12,7 @@ import { addHistoryItem } from '@/features/history/historySlice';
 import { RecentChecks } from '@/features/history/components/RecentChecks';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useCheckAccess } from '@/hooks/useCheckAccess';
-import { useComingSoon } from '@/hooks/use-coming-soon';
+import { usePdfImport } from '@/hooks/usePdfImport';
 import { useTranslation } from '@/hooks/use-translation';
 import { ai } from '@/lib/ai';
 import { useAppDispatch } from '@/store/hooks';
@@ -26,35 +26,40 @@ export default function DetectorScreen() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const checkAccess = useCheckAccess();
-  const soon = useComingSoon();
   const [text, setText] = useState('');
   const { run, loading, error } = useAsyncAction(ai.detect);
+  const { pdf, pick: pickPdf, clear: clearPdf } = usePdfImport(MAX_CHARS);
+  const input = pdf ? pdf.text : text;
 
-  const canDetect = text.trim().length > 0 && text.length <= MAX_CHARS && !loading;
+  const canDetect = input.trim().length > 0 && input.length <= MAX_CHARS && !loading;
 
   const detect = async () => {
     Keyboard.dismiss();
     if (!checkAccess()) return;
-    const result = await run({ text });
+    const result = await run({ text: input });
     if (!result) return;
     const id = nanoid();
     dispatch(
       addHistoryItem({
         id,
         tool: 'detector',
-        input: text,
+        input,
         output: t('tools.detector.aiScore', { score: result.aiScore }),
         aiScore: result.aiScore,
         detection: result,
       }),
     );
-    setText('');
+    // Clears only what was checked: typed text stays when a PDF was checked
+    if (pdf) clearPdf();
+    else setText('');
     router.push(`/report/${id}`);
   };
 
   const paste = async () => {
     const clip = await Clipboard.getStringAsync();
-    if (clip) setText((prev) => (prev ? `${prev}\n${clip}` : clip).slice(0, MAX_CHARS));
+    if (!clip) return;
+    clearPdf();
+    setText((prev) => (prev ? `${prev}\n${clip}` : clip).slice(0, MAX_CHARS));
   };
 
   return (
@@ -66,7 +71,15 @@ export default function DetectorScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive">
         <View style={styles.top}>
-          <DetectorInputCard value={text} onChangeText={setText} maxChars={MAX_CHARS} onPdf={soon} onPaste={paste} />
+          <DetectorInputCard
+            value={text}
+            onChangeText={setText}
+            maxChars={MAX_CHARS}
+            onPdf={pickPdf}
+            pdf={pdf}
+            onRemovePdf={clearPdf}
+            onPaste={paste}
+          />
           <CapsuleButton
             title={t('tools.detector.action')}
             icon="sparkles"

@@ -9,7 +9,7 @@ import { ScoreRing } from '@/components/ui/score-ring';
 import { Colors, Spacing } from '@/constants/theme';
 import { REPORT_TOOLBAR_HEIGHT, ReportToolbar } from '@/features/detector/components/report/ReportToolbar';
 import { removeHistoryItem, type HistoryItem } from '@/features/history/historySlice';
-import { useComingSoon } from '@/hooks/use-coming-soon';
+import { usePdfExport } from '@/hooks/usePdfExport';
 import { useTranslation } from '@/hooks/use-translation';
 import type { PlagiarismResult } from '@/lib/ai';
 import { formatDateTime } from '@/lib/format';
@@ -19,6 +19,7 @@ import { MatchedText } from '../components/MatchedText';
 import { NoSources } from '../components/NoSources';
 import { SourceList } from '../components/SourceList';
 import { StatStrip } from '../components/StatStrip';
+import { buildPlagiarismReportHtml } from '../plagiarismReportHtml';
 import { PLAGIARISM_COLORS, PLAGIARISM_SOFT_COLORS, PLAGIARISM_VERDICTS, getPlagiarismZone } from '../score';
 
 type Props = { item: HistoryItem & { plagiarism: PlagiarismResult } };
@@ -28,8 +29,11 @@ export function PlagiarismReportScreen({ item }: Props) {
   const { t, locale } = useTranslation();
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
-  const soon = useComingSoon();
   const result = item.plagiarism;
+  const { exportPdf, exporting } = usePdfExport(
+    () => buildPlagiarismReportHtml(item.input, result, t, locale),
+    result.checkedAt,
+  );
   const zone = getPlagiarismZone(result.score);
   const verdict = t(PLAGIARISM_VERDICTS[zone]);
 
@@ -113,7 +117,7 @@ export function PlagiarismReportScreen({ item }: Props) {
         </AppText>
       </ScrollView>
 
-      <ReportToolbar onShare={share} onPdf={soon} onDelete={remove} />
+      <ReportToolbar onShare={share} onPdf={exportPdf} exporting={exporting} onDelete={remove} />
     </View>
   );
 }

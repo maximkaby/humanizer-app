@@ -15,7 +15,7 @@ import { RecentChecks } from '@/features/history/components/RecentChecks';
 import { addHistoryItem } from '@/features/history/historySlice';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useCheckAccess } from '@/hooks/useCheckAccess';
-import { useComingSoon } from '@/hooks/use-coming-soon';
+import { usePdfImport } from '@/hooks/usePdfImport';
 import { useTranslation } from '@/hooks/use-translation';
 import { ai, PLAGIARISM_MIN_WORDS } from '@/lib/ai';
 import { countWords } from '@/lib/format';
@@ -28,37 +28,42 @@ export default function PlagiarismScreen() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const checkAccess = useCheckAccess();
-  const soon = useComingSoon();
   const [text, setText] = useState('');
   const { run, loading, error, reset } = useAsyncAction(ai.checkPlagiarism);
+  const { pdf, pick: pickPdf, clear: clearPdf } = usePdfImport(MAX_CHARS);
+  const input = pdf ? pdf.text : text;
 
-  const words = countWords(text);
+  const words = countWords(input);
   const missingWords = PLAGIARISM_MIN_WORDS - words;
   const tooShort = words > 0 && missingWords > 0;
-  const canCheck = words >= PLAGIARISM_MIN_WORDS && text.length <= MAX_CHARS && !loading;
+  const canCheck = words >= PLAGIARISM_MIN_WORDS && input.length <= MAX_CHARS && !loading;
 
   const check = async () => {
     Keyboard.dismiss();
     if (!checkAccess()) return;
-    const result = await run({ text });
+    const result = await run({ text: input });
     if (!result) return;
     const id = nanoid();
     dispatch(
       addHistoryItem({
         id,
         tool: 'plagiarism',
-        input: text,
+        input,
         output: t('tools.plagiarism.score', { score: result.score }),
         plagiarism: result,
       }),
     );
-    setText('');
+    // Clears only what was checked: typed text stays when a PDF was checked
+    if (pdf) clearPdf();
+    else setText('');
     router.push(`/report/${id}`);
   };
 
   const paste = async () => {
     const clip = await Clipboard.getStringAsync();
-    if (clip) setText((prev) => (prev ? `${prev}\n${clip}` : clip).slice(0, MAX_CHARS));
+    if (!clip) return;
+    clearPdf();
+    setText((prev) => (prev ? `${prev}\n${clip}` : clip).slice(0, MAX_CHARS));
   };
 
   return (
@@ -77,7 +82,9 @@ export default function PlagiarismScreen() {
             label={t('tools.plagiarism.inputTitle')}
             placeholder={t('tools.plagiarism.placeholder')}
             error={tooShort ? t('tools.plagiarism.moreWordsNeeded', { count: missingWords }) : undefined}
-            onPdf={soon}
+            onPdf={pickPdf}
+            pdf={pdf}
+            onRemovePdf={clearPdf}
             onPaste={paste}
           />
           <View style={styles.action}>
