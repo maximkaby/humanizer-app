@@ -2,9 +2,7 @@
 // what stays here is the client interface and the picked-file input, which only
 // make sense inside the app.
 import type {
-  AnalysisResult,
   DetectionResult,
-  DetectionSentence,
   HumanizeInput,
   ImageDetectionResult,
   ParaphraseInput,
@@ -28,15 +26,7 @@ export type ImageInput = {
 export interface AiClient {
   humanize(input: HumanizeInput): Promise<TextResult>;
   detect(input: { text: string }): Promise<DetectionResult>;
-  /** In-Depth Analysis for a finished detection. */
-  analyze(input: {
-    text: string;
-    aiScore: number;
-    sentences: DetectionSentence[];
-  }): Promise<AnalysisResult>;
   paraphrase(input: ParaphraseInput): Promise<TextResult>;
   detectImage(input: ImageInput): Promise<ImageDetectionResult>;
-  /** In-Depth Analysis for a finished image check: a vision model looks at the image and the signals. */
-  analyzeImage(input: { image: ImageInput; result: ImageDetectionResult }): Promise<AnalysisResult>;
   checkPlagiarism(input: { text: string }): Promise<PlagiarismResult>;
 }

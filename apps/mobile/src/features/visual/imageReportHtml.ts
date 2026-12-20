@@ -4,13 +4,14 @@ import { ZONE_VERDICTS } from '@/features/detector/score';
 import type { ImageDetectionResult, ImageInput } from '@/lib/ai';
 import { formatDateTime } from '@/lib/format';
 import type { TranslationKey } from '@/lib/i18n';
-import { PDF_COLORS, buildReportHtml, escapeHtml, pdfHeading, pdfHero } from '@/lib/pdf/reportPdf';
+import { PDF_COLORS, buildReportHtml, escapeHtml, pdfHeading, pdfHero, pdfText } from '@/lib/pdf/reportPdf';
 
+import { getImageAnalysis } from './imageAnalysis';
 import { getImageSignals } from './imageSignals';
 
 type Translate = (key: TranslationKey, options?: Record<string, string | number>) => string;
 
-/** With every signal in the list a lower photo keeps the report on one page. */
+/** With every signal in the list a lower photo keeps them on the first page. */
 const PHOTO_HEIGHT = { full: 176, low: 130 };
 const MAX_SIGNALS_WITH_FULL_PHOTO = 5;
 
@@ -22,7 +23,7 @@ async function photoBlock(image: ImageInput, height: number): Promise<string> {
   return `<img class="photo" style="height:${height}px" src="data:${type};base64,${await file.base64()}">`;
 }
 
-/** The image report as HTML for the PDF. In-Depth Analysis is left out while its text is a mock. */
+/** The image report as HTML for the PDF. */
 export async function buildImageReportHtml(
   image: ImageInput,
   result: ImageDetectionResult,
@@ -54,6 +55,8 @@ export async function buildImageReportHtml(
         colors: PDF_COLORS[result.verdict],
       }),
       ...(rows.length > 0 ? [pdfHeading(t('report.image.signals')), `<div class="block rows">${rows.join('')}</div>`] : []),
+      pdfHeading(t('report.inDepthAnalysis')),
+      pdfText([{ text: getImageAnalysis(result, t), matched: false }], ''),
     ],
   });
 }

@@ -27,11 +27,9 @@ type MockScan = {
   aiScore?: number;
   /** Detailed Scores; omit to make them up near the overall score. */
   metrics?: DetectionMetrics;
-  /** Omit to see the loading state: the report requests it on open. */
-  analysis?: string;
 };
 
-function scan({ id, createdAt, sentences, aiScore, metrics, analysis }: MockScan): HistoryItem {
+function scan({ id, createdAt, sentences, aiScore, metrics }: MockScan): HistoryItem {
   const items = sentences.map(([text, score]) => ({ text, score, label: verdictFromScore(score) }));
   const totalWords = items.reduce((n, s) => n + countWords(s.text), 0);
   const score =
@@ -45,7 +43,6 @@ function scan({ id, createdAt, sentences, aiScore, metrics, analysis }: MockScan
     sentences: items,
     checkedAt: new Date(createdAt).toISOString(),
     metrics: metrics ?? mockMetrics(score, id),
-    analysis,
   };
 
   return {
@@ -216,11 +213,6 @@ export const MOCK_HISTORY: HistoryItem[] = [
       screenRecapture: { detected: false },
       metadata: { found: false },
       detectionStep: 3,
-      analysis:
-        'The image looks like a generated stock photo. The text on the poster and the mug is unusually crisp and ' +
-        'evenly set, which is typical of recent image models. The skin is too smooth, the Apple logo on the laptop ' +
-        'is slightly deformed, and the fingers on the keyboard have irregular anatomy. An invisible OpenAI ' +
-        'watermark confirms the result.',
     },
   }),
   // Copied from the reference screenshots (Analysis Report, Dec 09, 2026 · 18:11)
@@ -247,15 +239,6 @@ export const MOCK_HISTORY: HistoryItem[] = [
       ['A 100ms calculation blocks the page for 100ms.', 99],
       ["Lazy initialization doesn't move this work to a background thread.", 99],
     ],
-    analysis:
-      'The text exhibits a high degree of structural regularity and predictability, which are hallmarks of ' +
-      'AI-generated technical documentation. By organizing the content into numbered sections like "2." and ' +
-      '"3. Two Things to Know," and using a repetitive, list-based format to explain code snippets like ' +
-      '"const [data, setData] = useState(() => calculateInitialValue());," the writing maintains a consistent, ' +
-      'mechanical cadence. It lacks the personal asides, anecdotal digressions, or uneven paragraph lengths ' +
-      'that typically characterize human-authored technical tutorials. Instead, it follows a rigid, optimized ' +
-      'pattern that presents information in the most statistically expected sequence, resulting in the high ' +
-      'likelihood score assigned by the detector.',
   }),
   scan({
     id: 'mock-mixed',
@@ -277,10 +260,6 @@ export const MOCK_HISTORY: HistoryItem[] = [
       c2pa: { found: true, issuer: 'Adobe' },
       metadata: { found: false },
       detectionStep: 1,
-      analysis:
-        'The result is uncertain. The fur and the background blur look natural, but the file has no camera data ' +
-        'and the edges around the ears are unusually soft, which can come from editing or upscaling. No AI ' +
-        'watermark was found, so the image may be a real photo that was heavily processed.',
     },
   }),
   scan({
@@ -295,7 +274,6 @@ export const MOCK_HISTORY: HistoryItem[] = [
   imageScan({
     id: 'mock-image-human',
     createdAt: Date.now() - 74 * HOUR,
-    // No analysis: opening this report shows the loading state.
     image: { uri: 'https://picsum.photos/id/1015/1200/900', name: 'IMG_1187.HEIC', mimeType: 'image/heic', size: 3_870_000, width: 1200, height: 900 },
     result: {
       aiScore: 8,

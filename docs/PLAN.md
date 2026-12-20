@@ -75,7 +75,7 @@
 | `sentences[].text`, `.label` | `sentences` + `h` (предложения из `h` → `ai`, остальные → `human`) |
 | `sentences[].score` | только если API его отдаёт (см. выше), не выдумываем |
 | `checkedAt` | время на сервере, ISO 8601 |
-| `analysis` | **не** из `/v1/detect`: отдельный `ai.analyze()` → `/v1/analysis` (LLM). Экран отчёта вызывает его сам, если анализа ещё нет, и сохраняет в историю (`setDetectionAnalysis`) |
+| `analysis` | **не** из `/v1/detect` и не хранится: приложение собирает текст из результата, когда открыт отчёт (`detectionAnalysis.ts`). Разбор через LLM (`/v1/analysis`) — HUM-21 |
 
 Не из API вообще:
 - **Detailed Scores** — локальный анализатор (2.2, HUM-8), функция `getDetailedScores` в `src/features/detector/detailedScores.ts`. Сейчас это заглушка от общей оценки. Готовые значения можно хранить в `HistoryItem.detailedScores`.
@@ -98,7 +98,7 @@
 | `detectionStep` | `detection_step`: 3 — прошли все проверки, меньше — ZeroGPT остановился раньше |
 | — | Поле не пришло, `null` или не того типа → в ответе его нет, приложение пишет «Не проверялось» (решено 12.12.2026) |
 | `checkedAt` | время на сервере |
-| `analysis` | **не** из ZeroGPT: у них `analysis_results` приходит `null` со статусом `pending`, а запроса, чтобы забрать его позже, нет. Делаем сами: `ai.analyzeImage()` → `/v1/analysis-image`, визуальная LLM смотрит на картинку и сигналы |
+| `analysis` | **не** из ZeroGPT: у них `analysis_results` приходит `null` со статусом `pending`, а запроса, чтобы забрать его позже, нет. Приложение собирает текст из сигналов, когда открыт отчёт (`imageAnalysis.ts`) |
 
 Что учесть:
 - `heatmap_url` — подписанная ссылка, живёт ~5 минут. Если показывать тепловую карту, сервер скачивает её сразу и отдаёт свою ссылку.
@@ -162,7 +162,7 @@
 
 ## Часть 3. Подключение приложения к серверу
 - [x] `apps/mobile/src/lib/ai/http.ts`: реализация `AiClient` через `fetch`, адрес из `EXPO_PUBLIC_API_URL`.
-- [x] `apps/mobile/src/lib/ai/index.ts`: сервер, если задан `EXPO_PUBLIC_API_URL`, иначе мок. Анализ (In-Depth Analysis) пока на моке.
+- [x] `apps/mobile/src/lib/ai/index.ts`: сервер, если задан `EXPO_PUBLIC_API_URL`, иначе мок. In-Depth Analysis приложение собирает само, без запроса.
 - [ ] Обработка ошибок 402 (закончились слова → пейволл), 413 и 429 в UI.
 
 ## Часть 4. Качество

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,11 +7,9 @@ import { AppText } from '@/components/ui/app-text';
 import { GroupedList, SectionHeader } from '@/components/ui/grouped-list';
 import { MeterRow } from '@/components/ui/meter-row';
 import { Colors, Spacing } from '@/constants/theme';
-import { removeHistoryItem, setDetectionAnalysis } from '@/features/history/historySlice';
-import { useAsyncAction } from '@/hooks/use-async-action';
+import { removeHistoryItem } from '@/features/history/historySlice';
 import { usePdfExport } from '@/hooks/usePdfExport';
 import { useTranslation } from '@/hooks/use-translation';
-import { ai } from '@/lib/ai';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
 import { InDepthAnalysis } from '../components/report/InDepthAnalysis';
@@ -19,6 +17,7 @@ import { ReportHero } from '../components/report/ReportHero';
 import { REPORT_TOOLBAR_HEIGHT, ReportToolbar } from '../components/report/ReportToolbar';
 import { SentenceList } from '../components/report/SentenceList';
 import { getDetailedScores } from '../detailedScores';
+import { getDetectionAnalysis } from '../detectionAnalysis';
 import { buildDetectionReportHtml } from '../detectionReportHtml';
 import { ZONE_COLORS, ZONE_VERDICTS, getScoreZone } from '../score';
 
@@ -33,21 +32,6 @@ export default function ReportScreen() {
 
   const aiSentences = result ? result.sentences.filter((x) => x.label === 'ai').length : 0;
   const detailed = useMemo(() => (result ? getDetailedScores(result) : []), [result]);
-
-  // In-Depth Analysis is a separate request: load it once and keep it in history.
-  const { run: runAnalyze, loading: analyzing, error: analyzeError } = useAsyncAction(ai.analyze);
-  const loadAnalysis = useCallback(async () => {
-    if (!item || !result) return;
-    const res = await runAnalyze({ text: item.input, aiScore: result.aiScore, sentences: result.sentences });
-    if (res) dispatch(setDetectionAnalysis({ id: item.id, analysis: res.summary }));
-  }, [dispatch, item, result, runAnalyze]);
-
-  const needsAnalysis = result != null && !result.analysis;
-  useEffect(() => {
-    if (needsAnalysis) loadAnalysis();
-    // Only when the report opens: a failed request is retried by the user, not in a loop.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
 
   const { exportPdf, exporting } = usePdfExport(
     () => (result ? buildDetectionReportHtml(result, t, locale) : ''),
@@ -64,15 +48,15 @@ export default function ReportScreen() {
     );
   }
 
+  const analysis = getDetectionAnalysis(result, t);
+
   const share = () =>
     Share.share({
       message: [
         `${t('report.title')}: ${result.aiScore}% — ${t(ZONE_VERDICTS[result.verdict])}`,
-        result.analysis,
+        analysis,
         t('report.generatedBy', { app: t('app.name') }),
-      ]
-        .filter(Boolean)
-        .join('\n\n'),
+      ].join('\n\n'),
     });
 
   const remove = () =>
@@ -113,12 +97,7 @@ export default function ReportScreen() {
         <SentenceList sentences={result.sentences} />
 
         <SectionHeader title={t('report.inDepthAnalysis')} />
-        <InDepthAnalysis
-          analysis={result.analysis}
-          loading={analyzing}
-          failed={analyzeError != null}
-          onRetry={loadAnalysis}
-        />
+        <InDepthAnalysis analysis={analysis} />
 
         <AppText variant="caption" color={Colors.textSecondary} style={styles.footer}>
           {t('report.generatedBy', { app: t('app.name') })}

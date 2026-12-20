@@ -42,16 +42,6 @@ const historySlice = createSlice({
         payload: { ...item, id: item.id ?? nanoid(), createdAt: Date.now() },
       }),
     },
-    /** Saves the In-Depth Analysis that arrives after the detection itself. */
-    setDetectionAnalysis: (state, action: PayloadAction<{ id: string; analysis: string }>) => {
-      const item = state.items.find((i) => i.id === action.payload.id);
-      if (item?.detection) item.detection.analysis = action.payload.analysis;
-    },
-    /** Same for an image check. */
-    setImageAnalysis: (state, action: PayloadAction<{ id: string; analysis: string }>) => {
-      const item = state.items.find((i) => i.id === action.payload.id);
-      if (item?.imageDetection) item.imageDetection.analysis = action.payload.analysis;
-    },
     removeHistoryItem: (state, action: PayloadAction<string>) => {
       state.items = state.items.filter((i) => i.id !== action.payload);
     },
@@ -61,6 +51,5 @@ const historySlice = createSlice({
   },
 });
 
-export const { addHistoryItem, setDetectionAnalysis, setImageAnalysis, removeHistoryItem, clearHistory } =
-  historySlice.actions;
+export const { addHistoryItem, removeHistoryItem, clearHistory } = historySlice.actions;
 export default historySlice.reducer;

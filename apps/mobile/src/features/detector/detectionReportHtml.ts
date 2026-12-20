@@ -1,9 +1,10 @@
 import type { DetectionResult, DetectionSentence } from '@/lib/ai';
 import { formatDateTime } from '@/lib/format';
 import type { TranslationKey } from '@/lib/i18n';
-import { PDF_COLORS, buildReportHtml, escapeHtml, pdfBar, pdfHeading, pdfHero } from '@/lib/pdf/reportPdf';
+import { PDF_COLORS, buildReportHtml, escapeHtml, pdfBar, pdfHeading, pdfHero, pdfText } from '@/lib/pdf/reportPdf';
 
 import { getDetailedScores } from './detailedScores';
+import { getDetectionAnalysis } from './detectionAnalysis';
 import { SENTENCE_LABELS, ZONE_VERDICTS, getScoreZone } from './score';
 
 type Translate = (key: TranslationKey, options?: Record<string, string | number>) => string;
@@ -11,7 +12,7 @@ type Translate = (key: TranslationKey, options?: Record<string, string | number>
 /** A block cannot be split between pages, so a text without sentence ends is cut into parts that fit one. */
 const LONG_SENTENCE_PARTS = /[\s\S]{1,500}(?:\s|$)|[\s\S]{1,500}/g;
 
-/** The text report as HTML for the PDF. In-Depth Analysis is left out while its text is a mock. */
+/** The text report as HTML for the PDF. */
 export function buildDetectionReportHtml(result: DetectionResult, t: Translate, locale: string): string {
   const colors = PDF_COLORS[result.verdict];
   const aiSentences = result.sentences.filter(({ label }) => label === 'ai').length;
@@ -52,6 +53,8 @@ export function buildDetectionReportHtml(result: DetectionResult, t: Translate, 
       `<div class="block rows">${scores.join('')}</div>`,
       pdfHeading(t('report.sentencesSummary', { ai: aiSentences, total: result.sentences.length })),
       ...result.sentences.flatMap(toSentenceBlocks),
+      pdfHeading(t('report.inDepthAnalysis')),
+      pdfText([{ text: getDetectionAnalysis(result, t), matched: false }], ''),
     ],
   });
 }
